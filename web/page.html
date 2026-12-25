@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="{{.Config.Lang}}" data-theme="{{.Config.Theme}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Config.Title}}</title>
+<link rel="stylesheet" href="{{.Base}}/web/user.css">
+<style>:root{--scale:{{.Config.Scale}}}{{.CSS}}</style>
+</head>
+<body class="{{.Mode}}">
+{{if eq .Mode "me"}}
+<main>
+<h1>{{.Config.Title}}</h1>
+<p id="error" class="error" role="alert"></p>
+<div class="desk">
+<aside id="card" hidden>
+  <div class="card"><i id="c_photo"></i><p id="c_name"></p><dl id="c_rows"></dl></div>
+  <p class="under" data-t>This is what other people see.</p>
+  <p id="photo_box"><label class="file"><span data-t>Choose a photo</span><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label> <button type="button" id="remove" data-t>Remove it</button></p>
+</aside>
+<form id="details" hidden>
+  <div id="fields"></div>
+  <p class="end"><button class="main" data-t>Save my details</button><span id="saved" role="status"></span></p>
+</form>
+</div>
+</main>
+{{else}}
+<main>
+<form id="find" role="search"><h1 data-t>Users</h1><input id="q" type="search" aria-label="Search"><button class="main" data-t>Search</button></form>
+<p id="error" class="error" role="alert"></p>
+<ul id="rows"></ul>
+<p id="empty" hidden data-t>Nobody found.</p>
+<button type="button" id="more" hidden data-t>Next page</button>
+</main>
+<dialog id="box" aria-labelledby="u_name">
+  <button type="button" id="close" data-t>Close</button>
+  <h1 id="u_name"></h1><p id="u_id" class="under"></p>
+  <p class="error" role="alert"></p>
+  <form id="save"><div id="u_fields"></div><p class="end"><button class="main" data-t>Save</button><button type="button" id="delete" data-t>Delete the details</button></p></form>
+</dialog>
+{{end}}
+<script type="application/json" id="settings">{{.Settings}}</script>
+<script type="module" src="{{.Base}}/web/user.js"></script>
+</body>
+</html>
