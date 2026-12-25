@@ -37,6 +37,13 @@ const press = (e, fn) => {
   })
 }
 
+// The menu of small screens closes after a click on a link.
+const menu = document.querySelector(".menu"), openMenu = (open) => { $("nav").classList.toggle("open", open); menu.setAttribute("aria-expanded", $("nav").classList.contains("open")) }
+menu.onclick = () => openMenu()
+$("nav").onclick = (event) => { if (event.target.tagName == "A") openMenu(false) }
+$("error").onclick = () => say("")
+const cell = (name, ...inside) => { const e = make("td", null, name); e.append(...inside); return e }
+
 const FIELDS = { first_name: "First name", last_name: "Last name", display_name: "Name that others see", phone: "Phone", birthday: "Birthday", gender: "Gender", photo: "Photo", bio: "About me", language: "Language", time_zone: "Time zone" }
 const label = (name) => t(FIELDS[name] || name) == name ? (name[0].toUpperCase() + name.slice(1)).replace(/_/g, " ") : t(FIELDS[name] || name)
 const picture = (photo) => !photo ? "" : /^(https:|\/)/.test(photo) ? photo : S.files ? S.files + "/" + encodeURIComponent(photo) : ""
@@ -55,6 +62,7 @@ function form(box, u, prefix) {
     if (long) e.rows = 4
     Object.assign(e, { phone: { type: "tel", autocomplete: "tel" }, birthday: { type: "date" }, first_name: { autocomplete: "given-name" }, last_name: { autocomplete: "family-name" } }[name] || {})
     wrap.append(make("span", label(name)), e)
+    if (S.mode == "me") { const seen = S.public.includes(name.replace("fields.", "")); wrap.append(make("i", t(seen ? "public" : "private"), "badge" + (seen ? " info" : ""))) }
     if (long) wrap.className = "long"
     return wrap
   }
@@ -110,17 +118,15 @@ function admin() {
   const load = async () => {
     const users = await api("GET", "?" + new URLSearchParams({ q: $("q").value, page, limit: 50 }))
     $("rows").replaceChildren(...users.map((u) => {
-      const li = make("li"), b = make("button"), photo = make("i"), text = make("span")
+      const tr = make("tr"), b = make("button", name(u), "link"), photo = make("i", null, "face")
       b.type = "button"
       face(photo, u)
-      text.append(make("b", name(u)), make("small", [u.phone, ...Object.values(u.fields)].filter(Boolean).slice(0, 3).join(", ") || u.id))
-      b.append(photo, text)
       b.onclick = () => show(u)
-      li.append(b)
-      return li
+      tr.append(cell("", photo), cell("wrap", b), cell("", u.phone || "—"), cell("wrap ph-hide", Object.values(u.fields).filter(Boolean).slice(0, 3).join(", ") || "—"), cell("ph-hide muted", u.id))
+      return tr
     }))
     $("empty").hidden = users.length > 0
-    $("more").hidden = users.length < 50
+    $("next_page").hidden = users.length < 50
   }
   const show = (u) => {
     open = u
