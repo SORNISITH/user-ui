@@ -37,10 +37,6 @@ const press = (e, fn) => {
   })
 }
 
-// The menu of small screens closes after a click on a link.
-const menu = document.querySelector(".menu"), openMenu = (open) => { $("nav").classList.toggle("open", open); menu.setAttribute("aria-expanded", $("nav").classList.contains("open")) }
-menu.onclick = () => openMenu()
-$("nav").onclick = (event) => { if (event.target.tagName == "A") openMenu(false) }
 $("error").onclick = () => say("")
 const cell = (name, ...inside) => { const e = make("td", null, name); e.append(...inside); return e }
 
@@ -54,21 +50,21 @@ const face = (box, u) => {
   if (src) { image.alt = ""; image.onload = () => box.replaceChildren(image); image.src = src }
 }
 
-// form: one input for each field; read gives the values back.
+// form: one input for each field, in groups; read gives the values back.
 function form(box, u, prefix) {
-  const input = (name, value) => {
-    const wrap = make("label"), long = name == "bio" || value.length > 120, e = make(long ? "textarea" : "input")
+  const input = (name, value, text) => {
+    const wrap = make("label"), title = make("span", text), long = name == "bio" || value.length > 120, e = make(long ? "textarea" : "input")
     e.id = prefix + name; e.name = name; e.value = value
     if (long) e.rows = 4
+    if (long || name == "display_name") wrap.className = "long"
     Object.assign(e, { phone: { type: "tel", autocomplete: "tel" }, birthday: { type: "date" }, first_name: { autocomplete: "given-name" }, last_name: { autocomplete: "family-name" } }[name] || {})
-    wrap.append(make("span", label(name)), e)
-    if (S.mode == "me") { const seen = S.public.includes(name.replace("fields.", "")); wrap.append(make("i", t(seen ? "public" : "private"), "badge" + (seen ? " info" : ""))) }
-    if (long) wrap.className = "long"
+    if (S.mode == "me") { const seen = S.public.includes(name.replace("fields.", "")); title.append(make("i", t(seen ? "public" : "private"), seen ? "open" : "")) }
+    wrap.append(title, e)
     return wrap
   }
-  const own = Object.keys(u.fields || {}).sort()
-  box.replaceChildren(...["display_name", "phone", "first_name", "last_name", "birthday", "gender"].map((n) => input(n, u[n])), ...own.map((n) => input("fields." + n, u.fields[n])), ...["language", "time_zone", "bio"].map((n) => input(n, u[n])))
-  for (const n of own) box.querySelector(`[name="fields.${CSS.escape(n)}"]`).previousSibling.textContent = label(n)
+  const group = (title, inputs) => { const s = make("section"), all = make("div", null, "in"); all.append(...inputs); s.append(make("h2", t(title)), all); return s }
+  const known = (...names) => names.map((n) => input(n, u[n], label(n))), own = Object.keys(u.fields || {}).sort().map((n) => input("fields." + n, u.fields[n], label(n)))
+  box.replaceChildren(group("Name", known("display_name", "first_name", "last_name")), group("Personal", known("phone", "birthday", "gender")), group("More", [...own, ...known("language", "time_zone", "bio")]))
   return () => {
     const out = { fields: {} }
     for (const e of box.querySelectorAll("input,textarea")) if (e.name.startsWith("fields.")) out.fields[e.name.slice(7)] = e.value; else out[e.name] = e.value
@@ -86,17 +82,17 @@ async function me() {
     $("c_name").textContent = S.public.includes("display_name") ? now.display_name || t("No name yet") : ""
     face($("c_photo"), S.public.includes("photo") ? now : { ...now, photo: "" })
     $("c_rows").replaceChildren(...S.public.filter((n) => !["display_name", "photo"].includes(n) && value(n)).flatMap((n) => [make("dt", label(n)), make("dd", value(n))]))
-    $("saved").textContent = ""
   }
   try { u = await api("GET", "/me") } catch (error) { return say(error.message) }
   if (!u.time_zone) u.time_zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ""
   read = form($("fields"), u, "f_")
-  $("fields").oninput = card
+  const done = (yes) => { $("saved").textContent = t(yes ? "Saved" : "Not saved yet"); $("saved").className = yes ? "ok" : "" }
+  $("fields").oninput = () => { card(); done(false) }
   $("card").hidden = $("details").hidden = false
   $("photo_box").hidden = !S.files
   card()
   $("remove").hidden = !u.photo
-  const photo = async (id) => { u.photo = (await api("PUT", "/me", { photo: id })).photo; $("remove").hidden = !u.photo; card(); $("saved").textContent = t("Saved") }
+  const photo = async (id) => { u.photo = (await api("PUT", "/me", { photo: id })).photo; $("remove").hidden = !u.photo; card() }
   press($("photo"), async () => {
     const file = $("photo").files[0]
     if (!file) return
@@ -109,7 +105,7 @@ async function me() {
     await photo(data.id)
   })
   press($("remove"), () => photo(""))
-  press($("details"), async () => { u = { ...(await api("PUT", "/me", read())), photo: u.photo }; card(); $("saved").textContent = t("Saved") })
+  press($("details"), async () => { u = { ...(await api("PUT", "/me", read())), photo: u.photo }; card(); done(true) })
 }
 
 function admin() {
@@ -122,7 +118,9 @@ function admin() {
       b.type = "button"
       face(photo, u)
       b.onclick = () => show(u)
-      tr.append(cell("", photo), cell("wrap", b), cell("", u.phone || "—"), cell("wrap ph-hide", Object.values(u.fields).filter(Boolean).slice(0, 3).join(", ") || "—"), cell("ph-hide muted", u.id))
+      const who = make("div", null, "name")
+      who.append(photo, b)
+      tr.append(cell("wrap", who), cell("", u.phone || "—"), cell("wrap ph-hide", Object.values(u.fields).filter(Boolean).slice(0, 3).join(", ") || "—"), cell("ph-hide muted", u.id))
       return tr
     }))
     $("empty").hidden = users.length > 0

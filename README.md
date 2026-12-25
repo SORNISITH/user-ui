@@ -1,6 +1,6 @@
 # user-ui: Pages for user-api
 
-Two pages for `user-api`. Users fill in their details in one table, each line says if it is public or private, next to a panel with what other people see. Admins search users and change their details.
+Two pages for `user-api`. Users see their profile as other people see it, and change their details below; each field says if it is public or private. Admins search users and change their details.
 
 ![Details of a user](screenshot.png)
 
@@ -27,7 +27,7 @@ userapi.Config{UI: userui.New(userui.Config{Prefix: "/profile", Files: "/api/fil
 
 ```go
 userui.Config{
-	CSS: ":root{--pen:#7a1f3d;--nav:#3a0f1e}",
+	CSS: ":root{--pen:#7a1f3d}",
 	Texts: map[string]string{"First name": "នាមខ្លួន", "company": "ក្រុមហ៊ុន"}, // your own fields: by their name
 }
 ```

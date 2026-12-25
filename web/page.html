@@ -8,34 +8,26 @@
 <style>:root{--scale:{{.Config.Scale}}}{{.CSS}}</style>
 </head>
 <body class="{{.Mode}}">
-<aside class="sidebar">
-  <div class="brand"><a href="{{.Base}}{{if eq .Mode "admin"}}/admin{{end}}"{{if eq .Mode "admin"}} data-t>Users{{else}}>{{.Config.Title}}{{end}}</a><button type="button" class="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav">&#9776;</button></div>
-  <nav class="nav" id="nav">{{if eq .Mode "me"}}<a class="active" aria-current="page" href="#top" data-t>My details</a><a href="#card" data-t>What others see</a>{{else}}<a class="active" aria-current="page" href="#top" data-t>All users</a><a href="{{.Base}}">{{.Config.Title}}</a>{{end}}</nav>
-</aside>
-<div class="page" id="top">
+<div class="page">
 <p id="error" class="error" role="alert"></p>
 {{if eq .Mode "me"}}
 <main>
 <div class="toolbar"><h1>{{.Config.Title}}</h1></div>
-<div class="desk">
-<form id="details" class="panel" hidden>
-  <h2 class="ph" data-t>Details</h2>
+<section id="card" class="panel" hidden>
+  <i id="c_photo" class="face"></i>
+  <div class="who"><p id="c_name"></p><dl id="c_rows"></dl><p class="src" data-t>This is what other people see</p></div>
+  <p id="photo_box" class="row"><label class="button file"><span data-t>Choose a photo</span><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label><button type="button" id="remove" data-t>Remove it</button></p>
+</section>
+<form id="details" hidden>
   <div id="fields" class="fields"></div>
-  <p class="end row"><button class="main primary" data-t>Save my details</button><span id="saved" role="status"></span></p>
+  <p class="save"><span id="saved" role="status"></span><button class="main primary" data-t>Save my details</button></p>
 </form>
-<aside id="card" class="panel" hidden>
-  <h2 class="ph" data-t>This is what other people see</h2>
-  <div class="pad head"><i id="c_photo" class="face"></i><p id="c_name"></p></div>
-  <dl id="c_rows"></dl>
-  <p id="photo_box" class="pad row"><label class="button file"><span data-t>Choose a photo</span><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label><button type="button" id="remove" data-t>Remove it</button></p>
-</aside>
-</div>
 </main>
 {{else}}
 <main>
 <div class="toolbar"><h1 data-t>Users</h1><form id="find" role="search"><input id="q" type="search" aria-label="Search"><button class="main" data-t>Search</button></form></div>
 <section class="panel">
-  <div class="pb"><table><thead><tr><th data-t>Photo</th><th data-t>Name</th><th data-t>Phone</th><th class="ph-hide" data-t>More</th><th class="ph-hide" data-t>User ID</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="pb"><table><thead><tr><th data-t>Name</th><th data-t>Phone</th><th class="ph-hide" data-t>More</th><th class="ph-hide" data-t>User ID</th></tr></thead><tbody id="rows"></tbody></table></div>
   <p id="empty" class="empty" hidden data-t>Nobody found.</p>
   <p class="pad" id="next_page" hidden><button type="button" id="more" data-t>Next page</button></p>
 </section>
@@ -47,7 +39,7 @@
   <div class="ph"><h1 id="u_name"></h1><button type="button" id="close" data-t>Close</button></div>
   <p class="error" role="alert"></p>
   <dl><dt data-t>User ID</dt><dd id="u_id"></dd></dl>
-  <form id="save"><div id="u_fields" class="fields"></div><p class="end row"><button class="main primary" data-t>Save</button><button type="button" id="delete" class="stop" data-t>Delete the details</button></p></form>
+  <form id="save"><div id="u_fields" class="fields"></div><p class="save"><button type="button" id="delete" class="stop" data-t>Delete the details</button><button class="main primary" data-t>Save</button></p></form>
 </dialog>
 {{end}}
 <script type="application/json" id="settings">{{.Settings}}</script>
