@@ -13,18 +13,15 @@
 {{if eq .Mode "me"}}
 <main>
 <div class="toolbar"><h1>{{.Config.Title}}</h1></div>
-<div id="mine" class="mine" hidden>
+<form id="details" hidden>
 <section id="card" class="panel">
-  <i id="c_photo" class="face"></i>
-  <p id="photo_box"><label class="button file"><span data-t>Choose a photo</span><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label><button type="button" id="remove" data-t>Remove it</button></p>
-  <div class="who"><p id="c_name"></p><dl id="c_rows"></dl></div>
-  <p class="src" data-t>This is what other people see</p>
+  <div class="pic"><i id="c_photo" class="face"></i><label id="photo_box" class="button file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/></svg><input id="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose a photo"></label></div>
+  <button type="button" id="remove" data-t>Remove photo</button>
+  <div id="who"></div>
 </section>
-<form id="details">
-  <div id="fields" class="fields panel"></div>
-  <p class="save"><span id="saved" role="status"></span><button class="main primary" data-t>Save my details</button></p>
+<div id="fields" class="fields"></div>
+<div id="bar" class="bar" hidden><span id="saved" role="status"></span><button type="button" id="undo" data-t>Cancel</button><button class="main primary" data-t>Save changes</button></div>
 </form>
-</div>
 </main>
 {{else}}
 <main>
@@ -41,8 +38,8 @@
 <dialog id="box" aria-labelledby="u_name">
   <div class="ph"><i id="u_face" class="face"></i><h1 id="u_name"></h1><button type="button" id="close" data-t>Close</button></div>
   <p class="error" role="alert"></p>
-  <dl><dt data-t>User ID</dt><dd id="u_id"></dd></dl>
-  <form id="save"><div id="u_fields" class="fields panel"></div><p class="save"><button type="button" id="delete" class="stop" data-t>Delete the details</button><button class="main primary" data-t>Save</button></p></form>
+  <p class="id"><span data-t>User ID</span>: <span id="u_id"></span></p>
+  <form id="save"><div id="u_fields" class="fields"></div><p class="save"><button type="button" id="delete" class="stop" data-t>Delete details</button><button class="main primary" data-t>Save changes</button></p></form>
 </dialog>
 {{end}}
 <script type="application/json" id="settings">{{.Settings}}</script>

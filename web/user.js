@@ -7,6 +7,7 @@ const t = (text) => {
   return found ? found.replace(/#/g, () => numbers.shift()) : text
 }
 for (const e of document.querySelectorAll("[data-t]")) e.textContent = t(e.textContent)
+for (const e of document.querySelectorAll("input[aria-label]")) e.ariaLabel = t(e.ariaLabel)
 const make = (tag, text, name) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (name) e.className = name; return e }
 const say = (message) => { const e = document.querySelector("dialog[open] .error") || $("error"); e.textContent = message ? t(message) : ""; if (message) e.scrollIntoView({ block: "center" }) }
 
@@ -40,7 +41,7 @@ const press = (e, fn) => {
 $("error").onclick = () => say("")
 const cell = (name, ...inside) => { const e = make("td", null, name); e.append(...inside); return e }
 
-const FIELDS = { first_name: "First name", last_name: "Last name", display_name: "Name that others see", phone: "Phone", birthday: "Birthday", gender: "Gender", photo: "Photo", bio: "About me", language: "Language", time_zone: "Time zone" }
+const FIELDS = { first_name: "First name", last_name: "Last name", display_name: "Display name", phone: "Phone", birthday: "Birthday", gender: "Gender", photo: "Photo", bio: "About me", language: "Language", time_zone: "Time zone" }
 const label = (name) => t(FIELDS[name] || name) == name ? (name[0].toUpperCase() + name.slice(1)).replace(/_/g, " ") : t(FIELDS[name] || name)
 const picture = (photo) => !photo ? "" : /^(https:|\/)/.test(photo) ? photo : S.files ? S.files + "/" + encodeURIComponent(photo) : ""
 const letters = (u) => ((u.display_name || [u.first_name, u.last_name].filter(Boolean).join(" ") || "?").trim().split(/\s+/).map((w) => [...w][0]).slice(0, 2).join("")).toUpperCase()
@@ -53,12 +54,11 @@ const face = (box, u) => {
 // form: one input for each field, in groups; read gives the values back.
 function form(box, u, prefix) {
   const input = (name, value, text) => {
-    const wrap = make("label"), long = name == "bio" || value.length > 120, e = make(long ? "textarea" : "input")
+    const wrap = make("label", null, "edit"), long = name == "bio" || value.length > 120, e = make(long ? "textarea" : "input")
     e.id = prefix + name; e.name = name; e.value = value; e.placeholder = t("Add")
     if (long) e.rows = 3
     Object.assign(e, { phone: { type: "tel", autocomplete: "tel" }, birthday: { type: "date" }, first_name: { autocomplete: "given-name" }, last_name: { autocomplete: "family-name" } }[name] || {})
-    if (S.mode == "me") { const seen = S.public.includes(name.replace("fields.", "")); wrap.append(make("i", t(seen ? "public" : "private"), seen ? "open" : "")) }
-    wrap.prepend(make("span", text), e)
+    wrap.append(make("span", text), e)
     return wrap
   }
   const group = (title, inputs) => { const s = make("section"); s.append(make("h2", t(title)), ...inputs); return s }
@@ -66,7 +66,7 @@ function form(box, u, prefix) {
   box.replaceChildren(group("Name", known("display_name", "first_name", "last_name")), group("Personal", known("phone", "birthday", "gender")), group("More", [...own, ...known("language", "time_zone", "bio")]))
   return () => {
     const out = { fields: {} }
-    for (const e of box.querySelectorAll("input,textarea")) if (e.name.startsWith("fields.")) out.fields[e.name.slice(7)] = e.value; else out[e.name] = e.value
+    for (const e of box.closest("form").querySelectorAll("[name]")) if (e.name.startsWith("fields.")) out.fields[e.name.slice(7)] = e.value; else out[e.name] = e.value
     return out
   }
 }
@@ -75,21 +75,31 @@ if (S.mode == "me") me()
 else admin()
 
 async function me() {
-  let u, read
-  const card = () => {
-    const now = { ...u, ...read(), photo: u.photo }, value = (n) => now[n] ?? now.fields[n] ?? ""
-    $("c_name").textContent = S.public.includes("display_name") ? now.display_name || t("No name yet") : ""
-    face($("c_photo"), S.public.includes("photo") ? now : { ...now, photo: "" })
-    $("c_rows").replaceChildren(...S.public.filter((n) => !["display_name", "photo"].includes(n) && value(n)).flatMap((n) => [make("dt", label(n)), make("dd", value(n))]))
+  let u, read, changed = false
+  const card = () => face($("c_photo"), { ...u, ...read(), photo: u.photo })
+  const bar = (state) => {
+    changed = state == "changed"
+    $("bar").hidden = !state
+    $("bar").classList.toggle("saved", state == "saved")
+    $("saved").textContent = state ? t(changed ? "You have changes" : "Saved") : ""
+  }
+  const draw = () => {
+    $("who").replaceChildren()
+    read = form($("fields"), u, "f_")
+    // The name and the text about me are in the first card.
+    $("who").append($("f_display_name").parentNode, $("f_bio").parentNode)
+    $("f_display_name").placeholder = t("Add your name")
+    card()
+    bar("")
   }
   try { u = await api("GET", "/me") } catch (error) { return say(error.message) }
   if (!u.time_zone) u.time_zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ""
-  read = form($("fields"), u, "f_")
-  const done = (yes) => { $("saved").textContent = t(yes ? "Saved" : "Not saved yet"); $("details").className = yes ? "saved" : "changed" }
-  $("fields").oninput = () => { card(); done(false) }
-  $("mine").hidden = false
+  draw()
+  $("details").hidden = false
+  $("details").oninput = (e) => { if (e.target.name) { card(); if (!changed) { bar("changed"); e.target.scrollIntoView({ block: "nearest" }) } } }
+  $("undo").onclick = draw
+  addEventListener("beforeunload", (e) => { if (changed) e.preventDefault() })
   $("photo_box").hidden = !S.files
-  card()
   $("remove").hidden = !u.photo
   const photo = async (id) => { u.photo = (await api("PUT", "/me", { photo: id })).photo; $("remove").hidden = !u.photo; card() }
   press($("photo"), async () => {
@@ -104,7 +114,7 @@ async function me() {
     await photo(data.id)
   })
   press($("remove"), () => photo(""))
-  press($("details"), async () => { u = { ...(await api("PUT", "/me", read())), photo: u.photo }; card(); done(true) })
+  press($("details"), async () => { const sent = JSON.stringify(read()); u = { ...(await api("PUT", "/me", JSON.parse(sent))), photo: u.photo }; if (JSON.stringify(read()) != sent) return; draw(); bar("saved"); setTimeout(() => { if (!changed) bar("") }, 2500) })
 }
 
 function admin() {

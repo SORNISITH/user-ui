@@ -1,6 +1,6 @@
 # user-ui: Pages for user-api
 
-Two pages for `user-api`. Users see their profile as other people see it, and change their details beside it; each field says if it is public or private. Admins search users and change their details.
+Two pages for `user-api`. Users see their details on cards, click a value to change it and press "Save changes". Admins search users and change their details.
 
 ![Details of a user](screenshot.png)
 
@@ -30,6 +30,15 @@ userui.Config{
 	CSS: ":root{--pen:#7a1f3d}",
 	Texts: map[string]string{"First name": "នាមខ្លួន", "company": "ក្រុមហ៊ុន"}, // your own fields: by their name
 }
+```
+
+## Theme
+
+Colors, font, gap, corners, borders and shadows come from [theme-ui](https://github.com/SORNISITH/theme-ui). Without it: the default look, light or dark.
+
+```go
+themeui.New(themeui.Config{Router: router, Theme: themeui.Nord}).Init() // all UI modules
+userui.Config{CSS: themeui.Dracula.CSS()}   // only this one
 ```
 
 ## API
