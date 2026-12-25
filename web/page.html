@@ -13,15 +13,18 @@
 {{if eq .Mode "me"}}
 <main>
 <div class="toolbar"><h1>{{.Config.Title}}</h1></div>
-<section id="card" class="panel" hidden>
+<div id="mine" class="mine" hidden>
+<section id="card" class="panel">
   <i id="c_photo" class="face"></i>
-  <div class="who"><p id="c_name"></p><dl id="c_rows"></dl><p class="src" data-t>This is what other people see</p></div>
-  <p id="photo_box" class="row"><label class="button file"><span data-t>Choose a photo</span><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label><button type="button" id="remove" data-t>Remove it</button></p>
+  <p id="photo_box"><label class="button file"><span data-t>Choose a photo</span><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label><button type="button" id="remove" data-t>Remove it</button></p>
+  <div class="who"><p id="c_name"></p><dl id="c_rows"></dl></div>
+  <p class="src" data-t>This is what other people see</p>
 </section>
-<form id="details" hidden>
-  <div id="fields" class="fields"></div>
+<form id="details">
+  <div id="fields" class="fields panel"></div>
   <p class="save"><span id="saved" role="status"></span><button class="main primary" data-t>Save my details</button></p>
 </form>
+</div>
 </main>
 {{else}}
 <main>
@@ -36,10 +39,10 @@
 </div>
 {{if eq .Mode "admin"}}
 <dialog id="box" aria-labelledby="u_name">
-  <div class="ph"><h1 id="u_name"></h1><button type="button" id="close" data-t>Close</button></div>
+  <div class="ph"><i id="u_face" class="face"></i><h1 id="u_name"></h1><button type="button" id="close" data-t>Close</button></div>
   <p class="error" role="alert"></p>
   <dl><dt data-t>User ID</dt><dd id="u_id"></dd></dl>
-  <form id="save"><div id="u_fields" class="fields"></div><p class="save"><button type="button" id="delete" class="stop" data-t>Delete the details</button><button class="main primary" data-t>Save</button></p></form>
+  <form id="save"><div id="u_fields" class="fields panel"></div><p class="save"><button type="button" id="delete" class="stop" data-t>Delete the details</button><button class="main primary" data-t>Save</button></p></form>
 </dialog>
 {{end}}
 <script type="application/json" id="settings">{{.Settings}}</script>

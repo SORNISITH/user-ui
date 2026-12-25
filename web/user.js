@@ -53,16 +53,15 @@ const face = (box, u) => {
 // form: one input for each field, in groups; read gives the values back.
 function form(box, u, prefix) {
   const input = (name, value, text) => {
-    const wrap = make("label"), title = make("span", text), long = name == "bio" || value.length > 120, e = make(long ? "textarea" : "input")
-    e.id = prefix + name; e.name = name; e.value = value
-    if (long) e.rows = 4
-    if (long || name == "display_name") wrap.className = "long"
+    const wrap = make("label"), long = name == "bio" || value.length > 120, e = make(long ? "textarea" : "input")
+    e.id = prefix + name; e.name = name; e.value = value; e.placeholder = t("Add")
+    if (long) e.rows = 3
     Object.assign(e, { phone: { type: "tel", autocomplete: "tel" }, birthday: { type: "date" }, first_name: { autocomplete: "given-name" }, last_name: { autocomplete: "family-name" } }[name] || {})
-    if (S.mode == "me") { const seen = S.public.includes(name.replace("fields.", "")); title.append(make("i", t(seen ? "public" : "private"), seen ? "open" : "")) }
-    wrap.append(title, e)
+    if (S.mode == "me") { const seen = S.public.includes(name.replace("fields.", "")); wrap.append(make("i", t(seen ? "public" : "private"), seen ? "open" : "")) }
+    wrap.prepend(make("span", text), e)
     return wrap
   }
-  const group = (title, inputs) => { const s = make("section"), all = make("div", null, "in"); all.append(...inputs); s.append(make("h2", t(title)), all); return s }
+  const group = (title, inputs) => { const s = make("section"); s.append(make("h2", t(title)), ...inputs); return s }
   const known = (...names) => names.map((n) => input(n, u[n], label(n))), own = Object.keys(u.fields || {}).sort().map((n) => input("fields." + n, u.fields[n], label(n)))
   box.replaceChildren(group("Name", known("display_name", "first_name", "last_name")), group("Personal", known("phone", "birthday", "gender")), group("More", [...own, ...known("language", "time_zone", "bio")]))
   return () => {
@@ -86,9 +85,9 @@ async function me() {
   try { u = await api("GET", "/me") } catch (error) { return say(error.message) }
   if (!u.time_zone) u.time_zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ""
   read = form($("fields"), u, "f_")
-  const done = (yes) => { $("saved").textContent = t(yes ? "Saved" : "Not saved yet"); $("saved").className = yes ? "ok" : "" }
+  const done = (yes) => { $("saved").textContent = t(yes ? "Saved" : "Not saved yet"); $("details").className = yes ? "saved" : "changed" }
   $("fields").oninput = () => { card(); done(false) }
-  $("card").hidden = $("details").hidden = false
+  $("mine").hidden = false
   $("photo_box").hidden = !S.files
   card()
   $("remove").hidden = !u.photo
@@ -130,6 +129,7 @@ function admin() {
     open = u
     $("u_name").textContent = name(u)
     $("u_id").textContent = u.id
+    face($("u_face"), u)
     read = form($("u_fields"), u, "u_")
     $("box").querySelector(".error").textContent = ""
     if (!$("box").open) $("box").showModal()

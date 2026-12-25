@@ -1,6 +1,6 @@
 # user-ui: Pages for user-api
 
-Two pages for `user-api`. Users see their profile as other people see it, and change their details below; each field says if it is public or private. Admins search users and change their details.
+Two pages for `user-api`. Users see their profile as other people see it, and change their details beside it; each field says if it is public or private. Admins search users and change their details.
 
 ![Details of a user](screenshot.png)
 
