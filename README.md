@@ -19,7 +19,7 @@ userapi.Config{UI: userui.New(userui.Config{Prefix: "/profile", Files: "/api/fil
 | `Theme` | `string` | `"auto"`, `"light"`, `"dark"` |
 | `Scale` | `float64` | `1` |
 | `CSS` | `string` | none |
-| `Lang` | `string` | `"en"`, `"km"` |
+| `Lang` | `string` | `"en"`, `"km"`, `"vi"`, `"zh"` |
 | `Texts` | `map[string]string` | English |
 | `Files` | `string` | none = no photo and cover; `"/api/files"`: address of `file-api` |
 | `Header` | `template.HTML` | none; `storefrontui.Header(config)`: your own bar on top |
