@@ -2,16 +2,18 @@
 //
 //	userapi.Config{UI: userui.New(userui.Config{Prefix: "/profile", Files: "/api/files"})}
 //
-// Routes: GET /profile  GET /profile/admin
+// Routes: GET /profile  GET /profile/admin  GET /profile/checks
 // Custom: Config{CSS: ":root{--pen:#7a1f3d}", Texts: map[string]string{"First name": "នាមខ្លួន", "company": "ក្រុមហ៊ុន"}}
 package userui
 
 import (
 	"bytes"
 	"embed"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"html/template"
+	"maps"
 	"net/http"
 	"strings"
 
@@ -25,14 +27,20 @@ var pageTemplate = template.Must(template.ParseFS(web, "web/page.html"))
 
 // Config [Public]: settings of the pages.
 type Config struct {
-	Prefix string            // "/profile" (default)
-	Title  string            // "My details" (default)
-	Theme  string            // "auto" (default) | "light" | "dark"
-	Scale  float64           // 1 (default), 1.25 is bigger
-	CSS    string            // ":root{--primary:#a30}"
-	Lang   string            // "en" (default)
-	Files  string            // "/api/files", address of file-api to upload a photo; "" -> no photo
-	Texts  map[string]string // {"Search": "ស្វែងរក"}, English text -> your text
+	Prefix     string            // "/profile" (default)
+	Title      string            // "My details" (default)
+	Theme      string            // "auto" (default) | "light" | "dark"
+	Scale      float64           // 1 (default), 1.25 is bigger
+	CSS        string            // ":root{--primary:#a30}"
+	Lang       string            // "en" (default) | "km"
+	Files      string            // "/api/files", address of file-api to upload a photo and a cover; "" -> no pictures
+	Header     template.HTML     // storefrontui.Header(config), your own bar on top
+	Addresses  string            // "/api/addresses", address-api: one or more saved addresses; "" -> none
+	Provinces  []string          // sellerui.Cambodia, for the addresses; nil -> a text field
+	Members    string            // "/api/members", member-api: the user sends an ID document, the staff looks at it on /profile/checks; "" -> none
+	PublicURL  string            // "/u/", the user ID is added: link to the public page
+	AccountURL string            // "/account", link to password and sign-in
+	Texts      map[string]string // {"Search": "ស្វែងរក"}, English text -> your text
 }
 
 // Module [Public]: pages for the user and the admin.
@@ -52,9 +60,6 @@ func New(config Config) *Module {
 	if config.Scale == 0 {
 		config.Scale = 1
 	}
-	if config.Texts == nil {
-		config.Texts = map[string]string{}
-	}
 	return &Module{config}
 }
 
@@ -67,15 +72,25 @@ func (m *Module) Mount(router gin.IRouter, api, login string, public []string) e
 	if !(c.Scale >= 0.5 && c.Scale <= 3) {
 		return errors.New("user-ui: Scale must be 0.5 to 3")
 	}
+	texts := map[string]string{}
+	if source, err := web.ReadFile("web/" + c.Lang + ".json"); err == nil {
+		if err := json.Unmarshal(source, &texts); err != nil {
+			return fmt.Errorf("user-ui: %w", err)
+		}
+	}
+	maps.Copy(texts, c.Texts)
 	base := ""
 	if group, ok := router.(interface{ BasePath() string }); ok {
 		base = strings.TrimRight(group.BasePath(), "/")
 	}
-	for path, mode := range map[string]string{"": "me", "/admin": "admin"} {
+	for path, mode := range map[string]string{"": "me", "/admin": "admin", "/checks": "checks"} {
+		if mode == "checks" && c.Members == "" {
+			continue
+		}
 		var page bytes.Buffer
 		if err := pageTemplate.Execute(&page, map[string]any{
 			"Config": c, "CSS": template.CSS(c.CSS), "Mode": mode, "Base": base + c.Prefix,
-			"Settings": map[string]any{"mode": mode, "api": base + api, "base": base + c.Prefix, "login": login, "lang": c.Lang, "texts": c.Texts, "public": public, "files": c.Files},
+			"Settings": map[string]any{"mode": mode, "api": base + api, "base": base + c.Prefix, "login": login, "lang": c.Lang, "texts": texts, "public": public, "files": c.Files, "addresses": c.Addresses, "members": c.Members, "page": c.PublicURL},
 		}); err != nil {
 			return fmt.Errorf("user-ui: %w", err)
 		}

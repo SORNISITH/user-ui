@@ -19,9 +19,15 @@ userapi.Config{UI: userui.New(userui.Config{Prefix: "/profile", Files: "/api/fil
 | `Theme` | `string` | `"auto"`, `"light"`, `"dark"` |
 | `Scale` | `float64` | `1` |
 | `CSS` | `string` | none |
-| `Lang` | `string` | `"en"` |
+| `Lang` | `string` | `"en"`, `"km"` |
 | `Texts` | `map[string]string` | English |
-| `Files` | `string` | none = no photo; `"/api/files"`: address of `file-api` |
+| `Files` | `string` | none = no photo and cover; `"/api/files"`: address of `file-api` |
+| `Header` | `template.HTML` | none; `storefrontui.Header(config)`: your own bar on top |
+| `Addresses` | `string` | none; `"/api/addresses"`: `address-api`, one or more addresses |
+| `Provinces` | `[]string` | none = a text field; `sellerui.Cambodia` |
+| `Members` | `string` | none; `"/api/members"`: `member-api`, ID document of the user and `/profile/checks` for the staff |
+| `PublicURL` | `string` | none; `"/u/"`: link to the public page of the user |
+| `AccountURL` | `string` | none; `"/account"`: link to password and sign-in |
 
 ## Custom
 
@@ -52,6 +58,7 @@ userui.Config{CSS: themeui.Dracula.CSS()}   // only this one
 | --- | --- | --- |
 | `GET` | `/profile` | details of the signed-in user |
 | `GET` | `/profile/admin` | all users, needs `userapi.Config{Admin}` |
+| `GET` | `/profile/checks` | ID documents for the staff, needs `Members` |
 | `GET` | `/profile/web/user.css` `/profile/web/user.js` | style and script |
 
 ## Limits

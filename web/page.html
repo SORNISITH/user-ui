@@ -8,12 +8,14 @@
 <style>:root{--scale:{{.Config.Scale}}}{{.CSS}}</style>
 </head>
 <body class="{{.Mode}}">
+{{.Config.Header}}
 <div class="page">
 <p id="error" class="error" role="alert"></p>
 {{if eq .Mode "me"}}
 <main>
-<div class="toolbar"><h1>{{.Config.Title}}</h1></div>
+<div class="toolbar"><h1 data-t>{{.Config.Title}}</h1><nav>{{if .Config.PublicURL}}<a id="page" data-t>My public page</a>{{end}}{{if .Config.AccountURL}}<a href="{{.Config.AccountURL}}" data-t>Password and sign-in</a>{{end}}</nav></div>
 <form id="details" hidden>
+<div id="cover_box" class="cover" hidden><label class="button"><span data-t>Change the cover</span><input id="cover" type="file" accept="image/jpeg,image/png,image/webp"></label><button type="button" id="no_cover" data-t>Remove</button></div>
 <section id="card" class="panel">
   <div class="pic"><i id="c_photo" class="face"></i><label id="photo_box" class="button file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/></svg><input id="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose a photo"></label></div>
   <button type="button" id="remove" data-t>Remove photo</button>
@@ -22,7 +24,26 @@
 <div id="fields" class="fields"></div>
 <div id="bar" class="bar" hidden><span id="saved" role="status"></span><button type="button" id="undo" data-t>Cancel</button><button class="main primary" data-t>Save changes</button></div>
 </form>
+{{if .Config.Addresses}}<section id="addresses" class="panel block"><div class="toolbar"><h2 data-t>My addresses</h2><button type="button" id="add" data-t>Add an address</button></div><div id="places" class="places"></div><p id="no_place" class="muted" hidden data-t>No address yet.</p></section>
+<dialog id="place"><form id="place_form"><div class="ph"><h1 data-t>Address</h1><button type="button" id="place_close" data-t>Close</button></div><p class="error" role="alert"></p><div class="block flat">
+  <label><span data-t>Name of this address</span><input name="label" maxlength="50" placeholder="Home, office"></label>
+  <div class="two"><label><span data-t>Name</span><input name="name" required maxlength="100" autocomplete="name"></label><label><span data-t>Phone</span><input name="phone" type="tel" required maxlength="30" autocomplete="tel"></label></div>
+  <label><span data-t>House and street</span><input name="line" required maxlength="200" autocomplete="street-address"></label>
+  <div class="two"><label><span data-t>Village</span><input name="village" maxlength="100"></label><label><span data-t>Commune</span><input name="commune" maxlength="100"></label></div>
+  <div class="two"><label><span data-t>District</span><input name="district" maxlength="100"></label><label><span data-t>Province</span>{{if .Config.Provinces}}<select name="province" required><option value=""></option>{{range .Config.Provinces}}<option value="{{.}}" data-t>{{.}}</option>{{end}}</select>{{else}}<input name="province" maxlength="100">{{end}}</label></div>
+  <label><span data-t>Country</span><input name="country" maxlength="100" value="Cambodia"></label>
+  <label class="tick"><input type="checkbox" name="default"> <span data-t>Use this address first</span></label>
+</div><p class="save"><button type="button" id="place_delete" class="stop" data-t>Delete</button><button class="main primary" data-t>Save</button></p></form></dialog>{{end}}
+{{if .Config.Members}}<section id="check" class="panel block"><h2 data-t>Verify who you are</h2><p id="check_state" class="muted"></p>
+<form id="ask" class="flat" hidden>
+  <div class="two"><label><span data-t>Document</span><select name="kind" required></select></label><label><span data-t>Name as in the document</span><input name="name" required maxlength="100"></label></div>
+  <label><span data-t>Pictures: front, back and your face with the document, 3 at most</span><input name="file" type="file" multiple required accept="image/jpeg,image/png,image/webp,application/pdf"></label>
+  <p class="muted" data-t>Only our staff sees them. They are encrypted, and deleted after we have looked at them.</p>
+  <p><button class="main primary" data-t>Send</button></p>
+</form></section>{{end}}
 </main>
+{{else if eq .Mode "checks"}}
+<main><div class="toolbar"><h1 data-t>ID documents to look at</h1></div><div id="checks"></div><p id="empty" class="panel block muted" hidden data-t>Nothing to do.</p></main>
 {{else}}
 <main>
 <div class="toolbar"><h1 data-t>Users</h1><form id="find" role="search"><input id="q" type="search" aria-label="Search"><button class="main" data-t>Search</button></form></div>
