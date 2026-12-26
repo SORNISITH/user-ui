@@ -37,7 +37,9 @@ type Config struct {
 	Header     template.HTML     // storefrontui.Header(config), your own bar on top
 	Addresses  string            // "/api/addresses", address-api: one or more saved addresses; "" -> none
 	Provinces  []string          // sellerui.Cambodia, for the addresses; nil -> a text field
+	MapURL     string            // "/map/pin.js" of map-ui: button "Pin location" in the addresses
 	Members    string            // "/api/members", member-api: the user sends an ID document, the staff looks at it on /profile/checks; "" -> none
+	ReadID     string            // "/api/id", your route with idcardapi.Read: POST a picture, gives {"first_name", "last_name", "birthday", "sex"}; "" -> the user writes the name
 	PublicURL  string            // "/u/", the user ID is added: link to the public page
 	AccountURL string            // "/account", link to password and sign-in
 	Texts      map[string]string // {"Search": "ស្វែងរក"}, English text -> your text
@@ -90,7 +92,7 @@ func (m *Module) Mount(router gin.IRouter, api, login string, public []string) e
 		var page bytes.Buffer
 		if err := pageTemplate.Execute(&page, map[string]any{
 			"Config": c, "CSS": template.CSS(c.CSS), "Mode": mode, "Base": base + c.Prefix,
-			"Settings": map[string]any{"mode": mode, "api": base + api, "base": base + c.Prefix, "login": login, "lang": c.Lang, "texts": texts, "public": public, "files": c.Files, "addresses": c.Addresses, "members": c.Members, "page": c.PublicURL},
+			"Settings": map[string]any{"mode": mode, "api": base + api, "base": base + c.Prefix, "login": login, "lang": c.Lang, "texts": texts, "public": public, "files": c.Files, "addresses": c.Addresses, "map_url": c.MapURL, "members": c.Members, "read_id": c.ReadID, "page": c.PublicURL},
 		}); err != nil {
 			return fmt.Errorf("user-ui: %w", err)
 		}

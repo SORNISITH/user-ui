@@ -28,7 +28,8 @@
 <dialog id="place"><form id="place_form"><div class="ph"><h1 data-t>Address</h1><button type="button" id="place_close" data-t>Close</button></div><p class="error" role="alert"></p><div class="block flat">
   <label><span data-t>Name of this address</span><input name="label" maxlength="50" placeholder="Home, office"></label>
   <div class="two"><label><span data-t>Name</span><input name="name" required maxlength="100" autocomplete="name"></label><label><span data-t>Phone</span><input name="phone" type="tel" required maxlength="30" autocomplete="tel"></label></div>
-  <label><span data-t>House and street</span><input name="line" required maxlength="200" autocomplete="street-address"></label>
+  {{if .Config.MapURL}}<div class="row-pin"><button type="button" id="pin"></button> <span id="where" role="status"></span></div>{{end}}
+  <label><span data-t>House, street, or a place near it</span><input name="line" placeholder="House 12, Street 271, near the market" required maxlength="200" autocomplete="street-address"></label>
   <div class="two"><label><span data-t>Village</span><input name="village" maxlength="100"></label><label><span data-t>Commune</span><input name="commune" maxlength="100"></label></div>
   <div class="two"><label><span data-t>District</span><input name="district" maxlength="100"></label><label><span data-t>Province</span>{{if .Config.Provinces}}<select name="province" required><option value=""></option>{{range .Config.Provinces}}<option value="{{.}}" data-t>{{.}}</option>{{end}}</select>{{else}}<input name="province" maxlength="100">{{end}}</label></div>
   <label><span data-t>Country</span><input name="country" maxlength="100" value="Cambodia"></label>
@@ -36,8 +37,9 @@
 </div><p class="save"><button type="button" id="place_delete" class="stop" data-t>Delete</button><button class="main primary" data-t>Save</button></p></form></dialog>{{end}}
 {{if .Config.Members}}<section id="check" class="panel block"><h2 data-t>Verify who you are</h2><p id="check_state" class="muted"></p>
 <form id="ask" class="flat" hidden>
-  <div class="two"><label><span data-t>Document</span><select name="kind" required></select></label><label><span data-t>Name as in the document</span><input name="name" required maxlength="100"></label></div>
-  <label><span data-t>Pictures: front, back and your face with the document, 3 at most</span><input name="file" type="file" multiple required accept="image/jpeg,image/png,image/webp,application/pdf"></label>
+  <label><span data-t>Document</span><select name="kind" required></select></label>
+  <div id="shots" class="flat"></div><p id="found" role="status"></p>
+  <label><span data-t>Name as in the document</span><input name="name" required maxlength="100"></label>
   <p class="muted" data-t>Only our staff sees them. They are encrypted, and deleted after we have looked at them.</p>
   <p><button class="main primary" data-t>Send</button></p>
 </form></section>{{end}}

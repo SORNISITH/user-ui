@@ -84,11 +84,24 @@ async function upload(input, name) {
   return (await api("POST", "?public=" + (S.public.includes(name) ? 1 : 0), body, S.files)).id
 }
 
-async function places() {
+async function places(u) {
   const form = $("place_form").elements, keys = ["label", "name", "phone", "line", "village", "commune", "district", "province", "country"]
-  let open
+  let open, point = ""
+  const mark = (at) => {
+    point = at || ""
+    if (!S.map_url) return
+    const a = make("a", t("See it on the map")), no = make("button", t("Remove"))
+    a.href = "https://www.google.com/maps?q=" + encodeURIComponent(point); a.target = "_blank"; a.rel = "noopener noreferrer"
+    no.type = "button"; no.onclick = () => mark("")
+    $("where").replaceChildren(...(point ? [a, " ", no] : []))
+  }
+  if (S.map_url) {
+    $("pin").textContent = "📍 " + t("Pin location")
+    press($("pin"), async () => { const { pick } = await import(S.map_url); mark(await pick({ point }) || point) })
+  }
   const edit = (a) => {
     open = a
+    mark(a.map)
     for (const k of keys) {
       if (k == "province" && a[k] && form[k].options && ![...form[k].options].some((o) => o.value == a[k])) form[k].add(new Option(a[k], a[k]))
       form[k].value = a[k] ?? (k == "country" ? "Cambodia" : "")
@@ -104,15 +117,16 @@ async function places() {
     $("places").replaceChildren(...list.map((a) => {
       const box = make("button", null, "address"); box.type = "button"
       box.append(make("b", a.label || a.name), make("span", [a.name, a.phone].join(", ")), make("span", [a.line, a.village, a.commune, a.district, t(a.province), a.country].filter(Boolean).join(", ")))
+      if (a.map) box.append(make("small", "📍 " + t("Pinned on the map")))
       if (a.default) box.append(make("i", t("Used first"), "ok"))
       box.onclick = () => edit(a)
       return box
     }))
   }
-  $("add").onclick = () => edit({})
+  $("add").onclick = () => edit({ name: [u.first_name, u.last_name].filter(Boolean).join(" ") || u.display_name, phone: u.phone })
   $("place_close").onclick = () => $("place").close()
   press($("place_form"), async () => {
-    const body = { postal_code: open.postal_code || "", default: form.default.checked }
+    const body = { postal_code: open.postal_code || "", map: point, default: form.default.checked }
     for (const k of keys) body[k] = form[k].value
     await api(open.id ? "PUT" : "POST", open.id ? "/" + open.id : "", body, S.addresses)
     $("place").close()
@@ -123,15 +137,67 @@ async function places() {
 }
 
 const kinds = { id_card: "ID card", passport: "Passport", business: "Business license" }
+const shots = { id_card: ["Front of the card", "Back of the card", "Photo of you, holding the document"], passport: ["Page with your photo", "Photo of you, holding the document"] }
+const genders = { male: "Male", female: "Female" }
+const shotsOf = (kind) => shots[kind] || ["Document"]
 
-async function verify() {
+async function verify(u) {
+  const form = $("ask").elements, back = new URLSearchParams(location.search).get("back")
   const show = (c) => {
     $("check_state").textContent = c.status == "passed" ? "✓ " + t("You are verified. Everybody sees the mark on your page.") : c.status == "waiting" ? t("We look at your documents. You can send new ones.") : c.status == "refused" ? t("We could not accept it:") + " " + c.reason : t("Send a picture of your document and get the mark “Verified” on your page.")
     $("ask").hidden = c.status == "passed"
-    $("ask").elements.kind.replaceChildren(...c.kinds.map((k) => new Option(t(kinds[k] || k), k)))
+    form.kind.replaceChildren(...c.kinds.map((k) => new Option(t(kinds[k] || k), k)))
+    form.name.value = [u.first_name, u.last_name].filter(Boolean).join(" ")
+    draw()
+  }
+  const draw = () => $("shots").replaceChildren(...shotsOf(form.kind.value).map((text, i, all) => {
+    const label = make("label"), input = make("input")
+    Object.assign(input, { type: "file", name: "file", required: true, accept: "image/jpeg,image/png,image/webp" })
+    label.append(make("span", t(text)), input)
+    // The last picture is the face, there is nothing to read.
+    if (S.read_id && i < all.length - 1) input.onchange = () => { if (!i) person = null; scan(input.files[0]) }
+    return label
+  }))
+  form.kind.onchange = () => { person = null; $("found").textContent = ""; draw() }
+  form.name.oninput = () => { typed = true }
+  // scan: reads the card, so the user writes less; it is never needed.
+  let person = null, typed = false, turn = 0
+  const scan = async (file) => {
+    if (!file || person) return
+    const mine = ++turn
+    $("found").textContent = t("We read your document…")
+    try {
+      const photo = await createImageBitmap(file), canvas = make("canvas"), size = Math.min(1, 1800 / Math.max(photo.width, photo.height))
+      canvas.width = photo.width * size; canvas.height = photo.height * size
+      canvas.getContext("2d").drawImage(photo, 0, 0, canvas.width, canvas.height)
+      const r = await fetch(S.read_id, { method: "POST", headers: { Accept: "application/json", "Content-Type": "image/jpeg" }, body: await new Promise((ok) => canvas.toBlob(ok, "image/jpeg", 0.85)) })
+      if (!r.ok) throw new Error()
+      const found = await r.json()
+      if (mine != turn) return
+      person = found
+      const name = [person.last_name, person.first_name].filter(Boolean).join(" ")
+      if (!typed) form.name.value = name
+      $("found").textContent = "✓ " + [name, new Date(person.birthday + "T00:00").toLocaleDateString(S.lang, { dateStyle: "medium" }), t(genders[person.sex] || "")].filter(Boolean).join(", ") + ". " + t("Is it right? If not, change the name.")
+    } catch { if (mine == turn) $("found").textContent = t("We cannot read this picture. You can still send it: write your name below.") }
+  }
+  // keep: empty details of the profile get what is on the card.
+  const keep = async (wrote) => {
+    const name = person && wrote == [person.last_name, person.first_name].filter(Boolean).join(" ") && !u.first_name && !u.last_name
+    const more = person ? { ...(name && { first_name: person.first_name, last_name: person.last_name }), ...(!u.birthday && { birthday: person.birthday }), ...(!u.gender && person.sex && { gender: genders[person.sex] }) } : {}
+    if (!Object.keys(more).length) return
+    await api("PUT", "/me", more)
+    Object.assign(u, more)
+    for (const k in more) if (!$("f_" + k).value) $("f_" + k).value = more[k]
   }
   show(await api("GET", "/check", undefined, S.members))
-  press($("ask"), async () => { show(await api("POST", "/check", new FormData($("ask")), S.members)); $("ask").reset() })
+  press($("ask"), async () => {
+    const wrote = form.name.value
+    show(await api("POST", "/check", new FormData($("ask")), S.members))
+    await keep(wrote).catch(() => {}) // the documents are sent already
+    // Back to the page that asked for the documents, only of this site.
+    const next = back && new URL(back, location.href)
+    if (next && next.origin == location.origin) location.href = next.href
+  })
   if (location.hash == "#check") $("check").scrollIntoView()
 }
 
@@ -142,9 +208,9 @@ async function checks() {
     const box = make("section", null, "panel block"), at = "/admin/" + encodeURIComponent(c.user_id), files = make("div", null, "files"), row = make("form", null, "flat row"), reason = make("input"), no = make("button", t("Refuse"), "stop"), yes = make("button", t("Accept"), "main primary")
     for (let n = 0; n < c.files; n++) {
       const a = make("a"), image = make("img")
-      a.href = image.src = S.members + at + "/" + n; a.target = "_blank"; image.alt = t("Document") + " " + (n + 1)
+      a.href = image.src = S.members + at + "/" + n; a.target = "_blank"; image.alt = t(shotsOf(c.kind)[n] || "Document")
       image.onerror = () => a.replaceChildren(image.alt) // a PDF
-      a.append(image); files.append(a)
+      a.append(image, make("small", image.alt)); files.append(a)
     }
     const who = make("a", t("Look at the page")); who.href = S.page + encodeURIComponent(c.user_id)
     reason.placeholder = reason.ariaLabel = t("Reason, the user reads it"); reason.maxLength = 500; no.type = "button"
@@ -182,8 +248,8 @@ async function me() {
   $("details").oninput = (e) => { if (e.target.name) { card(); if (!changed) { bar("changed"); e.target.scrollIntoView({ block: "nearest" }) } } }
   $("undo").onclick = draw
   addEventListener("beforeunload", (e) => { if (changed) e.preventDefault() })
-  if (S.addresses) places().catch((error) => say(error.message))
-  if (S.members) verify().catch((error) => say(error.message))
+  if (S.addresses) places(u).catch((error) => say(error.message))
+  if (S.members) verify(u).catch((error) => say(error.message))
   if (S.page) $("page").href = S.page + encodeURIComponent(u.id)
   $("photo_box").hidden = $("cover_box").hidden = !S.files
   const cover = async (id) => { u.cover = (await api("PUT", "/me", { cover: id })).cover; wide() }
