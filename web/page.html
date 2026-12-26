@@ -13,8 +13,8 @@
 <p id="error" class="error" role="alert"></p>
 {{if eq .Mode "me"}}
 <main>
-<div class="toolbar"><h1 data-t>{{.Config.Title}}</h1><nav>{{if .Config.PublicURL}}<a id="page" data-t>My public page</a>{{end}}{{if .Config.AccountURL}}<a href="{{.Config.AccountURL}}" data-t>Password and sign-in</a>{{end}}</nav></div>
-<form id="details" hidden>
+<div part="title" class="toolbar"><h1 data-t>{{.Config.Title}}</h1><nav>{{if .Config.PublicURL}}<a id="page" data-t>My public page</a>{{end}}{{if .Config.AccountURL}}<a href="{{.Config.AccountURL}}" data-t>Password and sign-in</a>{{end}}</nav></div>
+<form part="details" id="details" hidden>
 <div id="cover_box" class="cover" hidden><label class="button"><span data-t>Change the cover</span><input id="cover" type="file" accept="image/jpeg,image/png,image/webp"></label><button type="button" id="no_cover" data-t>Remove</button></div>
 <section id="card" class="panel">
   <div class="pic"><i id="c_photo" class="face"></i><label id="photo_box" class="button file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/></svg><input id="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose a photo"></label></div>
@@ -24,7 +24,7 @@
 <div id="fields" class="fields"></div>
 <div id="bar" class="bar" hidden><span id="saved" role="status"></span><button type="button" id="undo" data-t>Cancel</button><button class="main primary" data-t>Save changes</button></div>
 </form>
-{{if .Config.Addresses}}<section id="addresses" class="panel block"><div class="toolbar"><h2 data-t>My addresses</h2><button type="button" id="add" data-t>Add an address</button></div><div id="places" class="places"></div><p id="no_place" class="muted" hidden data-t>No address yet.</p></section>
+{{if .Config.Addresses}}<section part="addresses" id="addresses" class="panel block"><div class="toolbar"><h2 data-t>My addresses</h2><button type="button" id="add" data-t>Add an address</button></div><div id="places" class="places"></div><p id="no_place" class="muted" hidden data-t>No address yet.</p></section>
 <dialog id="place"><form id="place_form"><div class="ph"><h1 data-t>Address</h1><button type="button" id="place_close" data-t>Close</button></div><p class="error" role="alert"></p><div class="block flat">
   <label><span data-t>Name of this address</span><input name="label" maxlength="50" placeholder="Home, office"></label>
   <div class="two"><label><span data-t>Name</span><input name="name" required maxlength="100" autocomplete="name"></label><label><span data-t>Phone</span><input name="phone" type="tel" required maxlength="30" autocomplete="tel"></label></div>
@@ -35,7 +35,7 @@
   <label><span data-t>Country</span><input name="country" maxlength="100" value="Cambodia"></label>
   <label class="tick"><input type="checkbox" name="default"> <span data-t>Use this address first</span></label>
 </div><p class="save"><button type="button" id="place_delete" class="stop" data-t>Delete</button><button class="main primary" data-t>Save</button></p></form></dialog>{{end}}
-{{if .Config.Members}}<section id="check" class="panel block"><h2 data-t>Verify who you are</h2><p id="check_state" class="muted"></p>
+{{if .Config.Members}}<section part="id-card" id="check" class="panel block"><h2 data-t>Verify who you are</h2><p id="check_state" class="muted"></p>
 <form id="ask" class="flat" hidden>
   <label><span data-t>Document</span><select name="kind" required></select></label>
   <div id="shots" class="flat"></div><p id="found" role="status"></p>
@@ -45,11 +45,11 @@
 </form></section>{{end}}
 </main>
 {{else if eq .Mode "checks"}}
-<main><div class="toolbar"><h1 data-t>ID documents to look at</h1></div><div id="checks"></div><p id="empty" class="panel block muted" hidden data-t>Nothing to do.</p></main>
+<main><div part="checks-title" class="toolbar"><h1 data-t>ID documents to look at</h1></div><div part="checks" id="checks"></div><p part="no-checks" id="empty" class="panel block muted" hidden data-t>Nothing to do.</p></main>
 {{else}}
 <main>
-<div class="toolbar"><h1 data-t>Users</h1><form id="find" role="search"><input id="q" type="search" aria-label="Search"><button class="main" data-t>Search</button></form></div>
-<section class="panel">
+<div part="users-title" class="toolbar"><h1 data-t>Users</h1><form id="find" role="search"><input id="q" type="search" aria-label="Search"><button class="main" data-t>Search</button></form></div>
+<section part="users" class="panel">
   <div class="pb"><table><thead><tr><th data-t>Name</th><th data-t>Phone</th><th class="ph-hide" data-t>More</th><th class="ph-hide" data-t>User ID</th></tr></thead><tbody id="rows"></tbody></table></div>
   <p id="empty" class="empty" hidden data-t>Nobody found.</p>
   <p class="pad" id="next_page" hidden><button type="button" id="more" data-t>Next page</button></p>
