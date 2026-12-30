@@ -1,5 +1,7 @@
 # user-ui: Pages for user-api
 
+**[Example](https://sornisith.github.io/example/user-ui)**
+
 Two pages for `user-api`. Users see their details on cards, click a value to change it and press "Save changes". Admins search users and change their details.
 
 ![Details of a user](screenshot.png)
