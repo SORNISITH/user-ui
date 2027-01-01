@@ -22,6 +22,7 @@ async function api(method, path, body, from = S.api) {
   const data = await r.json().catch(() => ({}))
   if (r.status == 401) { location.href = S.login; throw new Error("Please sign in.") }
   if (!r.ok) throw Object.assign(new Error(data.error || "Something went wrong, try again."), { status: r.status })
+  if (method != "GET") document.dispatchEvent(new Event("nz-saved")) // for the bell of notify-api
   return data
 }
 
