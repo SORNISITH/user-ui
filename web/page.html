@@ -6,6 +6,7 @@
 <title>{{.Config.Title}}</title>
 <link rel="stylesheet" href="{{.Base}}/web/user.css">
 <style>:root{--scale:{{.Config.Scale}}}{{.CSS}}</style>
+<link rel="expect" href="#all" blocking="render">
 </head>
 <body class="{{.Mode}}">
 {{.Config.Header}}
@@ -71,5 +72,5 @@
 {{end}}
 <script type="application/json" id="settings">{{.Settings}}</script>
 <script type="module" src="{{.Base}}/web/user.js"></script>
-</body>
+<i id="all" hidden></i></body>
 </html>
