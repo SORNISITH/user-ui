@@ -24,28 +24,32 @@
 <div id="fields" class="fields"></div>
 <div id="bar" class="bar" hidden><span id="saved" role="status"></span><button type="button" id="undo" data-t>Cancel</button><button class="main primary" data-t>Save changes</button></div>
 </form>
-{{if .Config.Addresses}}<section part="addresses" id="addresses" class="panel block"><div class="toolbar"><h2 data-t>My addresses</h2><button type="button" id="add" data-t>Add an address</button></div><div id="places" class="places"></div><p id="no_place" class="muted" hidden data-t>No address yet.</p></section>
-<dialog id="place"><form id="place_form"><div class="ph"><h1 data-t>Address</h1><button type="button" id="place_close" data-t>Close</button></div><p class="error" role="alert"></p><div class="block flat">
-  <label><span data-t>Name of this address</span><input name="label" maxlength="50" placeholder="Home, office"></label>
-  <div class="two"><label><span data-t>Name</span><input name="name" required maxlength="100" autocomplete="name"></label><label><span data-t>Phone</span><input name="phone" type="tel" required maxlength="30" autocomplete="tel"></label></div>
-  {{if .Config.MapURL}}<div class="row-pin"><button type="button" id="pin"></button> <span id="where" role="status"></span></div>{{end}}
-  <label><span data-t>House, street, or a place near it</span><input name="line" placeholder="House 12, Street 271, near the market" required maxlength="200" autocomplete="street-address"></label>
-  <div class="two"><label><span data-t>Village</span><input name="village" maxlength="100"></label><label><span data-t>Commune</span><input name="commune" maxlength="100"></label></div>
-  <div class="two"><label><span data-t>District</span><input name="district" maxlength="100"></label><label><span data-t>Province</span>{{if .Config.Provinces}}<select name="province" required><option value=""></option>{{range .Config.Provinces}}<option value="{{.}}" data-t>{{.}}</option>{{end}}</select>{{else}}<input name="province" maxlength="100">{{end}}</label></div>
-  <label><span data-t>Country</span><input name="country" maxlength="100" value="Cambodia"></label>
-  <label class="tick"><input type="checkbox" name="default"> <span data-t>Use this address first</span></label>
-</div><p class="save"><button type="button" id="place_delete" class="stop" data-t>Delete</button><button class="main primary" data-t>Save</button></p></form></dialog>{{end}}
-{{if .Config.Members}}<section part="id-card" id="check" class="panel block"><h2 data-t>Verify who you are</h2><p id="check_state" class="muted"></p>
+{{if .Config.Members}}<section part="id-card" id="check" class="panel block"><h2><span data-t>Official badge</span> <i id="free" class="opt" data-t>Optional</i></h2>
+<p class="offer"><span class="ok-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" stroke="none"><path d="M12 .6c2.7 2 3.9 4.5 3.9 7.4H8.1c0-2.9 1.2-5.4 3.9-7.4z"/><path d="M12 .6c2.7 2 3.9 4.5 3.9 7.4H8.1c0-2.9 1.2-5.4 3.9-7.4z" transform="rotate(45 12 12)"/><path d="M12 .6c2.7 2 3.9 4.5 3.9 7.4H8.1c0-2.9 1.2-5.4 3.9-7.4z" transform="rotate(90 12 12)"/><path d="M12 .6c2.7 2 3.9 4.5 3.9 7.4H8.1c0-2.9 1.2-5.4 3.9-7.4z" transform="rotate(135 12 12)"/><path d="M12 .6c2.7 2 3.9 4.5 3.9 7.4H8.1c0-2.9 1.2-5.4 3.9-7.4z" transform="rotate(180 12 12)"/><path d="M12 .6c2.7 2 3.9 4.5 3.9 7.4H8.1c0-2.9 1.2-5.4 3.9-7.4z" transform="rotate(225 12 12)"/><path d="M12 .6c2.7 2 3.9 4.5 3.9 7.4H8.1c0-2.9 1.2-5.4 3.9-7.4z" transform="rotate(270 12 12)"/><path d="M12 .6c2.7 2 3.9 4.5 3.9 7.4H8.1c0-2.9 1.2-5.4 3.9-7.4z" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="8.2"/></g><circle cx="12" cy="12" r="7.1" fill="none" stroke="var(--in)" stroke-opacity=".45" stroke-width=".7"/><path d="M8.3 12.3l2.6 2.6 4.9-5.3" fill="none" stroke="var(--in)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t>Verified</span></span> <span id="check_state" class="muted"></span></p>
+<p id="apply_box" hidden><button type="button" id="apply" data-t>Apply for the badge</button></p>
 <form id="ask" class="flat" hidden>
   <label><span data-t>Document</span><select name="kind" required></select></label>
   <div id="shots" class="flat"></div><p id="found" role="status"></p>
   <label><span data-t>Name as in the document</span><input name="name" required maxlength="100"></label>
-  <p class="muted" data-t>Only our staff sees them. They are encrypted, and deleted after we have looked at them.</p>
+  <p id="safe" class="muted"></p>
   <p><button class="main primary" data-t>Send</button></p>
 </form></section>{{end}}
+{{if .Config.Addresses}}<section part="addresses" id="addresses" class="panel block"><div class="toolbar"><h2 data-t>My addresses</h2><button type="button" id="add" data-t>Add an address</button></div><div id="places" class="places"></div><p id="no_place" class="muted" hidden data-t>No address yet.</p></section>
+<dialog id="place"><form id="place_form"><div class="ph"><h1 data-t>Address</h1><button type="button" id="place_close" data-t>Close</button></div><p class="error" role="alert"></p><div class="block flat">
+  <div class="two"><label><span data-t>Name</span><input name="name" required maxlength="100" autocomplete="name"></label><label><span data-t>Phone</span><input name="phone" type="tel" required maxlength="30" autocomplete="tel"></label></div>
+  {{if .Config.MapURL}}<div class="row-pin"><button type="button" id="pin"></button> <span id="where" role="status"></span></div>{{end}}
+  <label><span data-t>House, street, or a place near it</span><input name="line" placeholder="House 12, Street 271, near the market" required maxlength="200" autocomplete="street-address"></label>
+  <label><span data-t>Province</span>{{if .Config.Provinces}}<select name="province" required><option value=""></option>{{range .Config.Provinces}}<option value="{{.}}" data-t>{{.}}</option>{{end}}</select>{{else}}<input name="province" maxlength="100">{{end}}</label>
+  <fieldset class="optional flat"><legend data-t>Optional</legend>
+  <div class="two"><label><span data-t>District</span><input name="district" maxlength="100"></label><label><span data-t>Commune</span><input name="commune" maxlength="100"></label></div>
+  <div class="two"><label><span data-t>Village</span><input name="village" maxlength="100"></label><label><span data-t>Country</span><input name="country" maxlength="100" value="Cambodia"></label></div>
+  <label><span data-t>Name of this address</span><input name="label" maxlength="50" placeholder="Home, office"></label>
+  </fieldset>
+  <label class="tick"><input type="checkbox" name="default"> <span data-t>Use this address first</span></label>
+</div><p class="save"><button type="button" id="place_delete" class="stop" data-t>Delete</button><button class="main primary" data-t>Save</button></p></form></dialog>{{end}}
 </main>
 {{else if eq .Mode "checks"}}
-<main><div part="checks-title" class="toolbar"><h1 data-t>ID documents to look at</h1></div><div part="checks" id="checks"></div><p part="no-checks" id="empty" class="panel block muted" hidden data-t>Nothing to do.</p></main>
+<main><div part="checks-title" class="toolbar"><h1 data-t>ID documents</h1><select id="which" aria-label="Status"><option value="waiting" data-t>Waiting</option><option value="passed" data-t>Accepted</option></select></div><div part="checks" id="checks"></div><p part="no-checks" id="empty" class="panel block muted" hidden data-t>Nothing here.</p><p part="more-checks" id="next_page" hidden><button type="button" id="more" data-t>Next page</button></p></main>
 {{else}}
 <main>
 <div part="users-title" class="toolbar"><h1 data-t>Users</h1><form id="find" role="search"><input id="q" type="search" aria-label="Search"><button class="main" data-t>Search</button></form></div>

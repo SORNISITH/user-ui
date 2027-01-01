@@ -7,7 +7,7 @@ const t = (text) => {
   return found ? found.replace(/#/g, () => numbers.shift()) : text
 }
 for (const e of document.querySelectorAll("[data-t]")) e.textContent = t(e.textContent)
-for (const e of document.querySelectorAll("input[aria-label]")) e.ariaLabel = t(e.ariaLabel)
+for (const e of document.querySelectorAll("input[aria-label],select[aria-label]")) e.ariaLabel = t(e.ariaLabel)
 for (const e of document.querySelectorAll("input[placeholder]")) e.placeholder = t(e.placeholder)
 const make = (tag, text, name) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (name) e.className = name; return e }
 const say = (message) => { const e = document.querySelector("dialog[open] .error") || $("error"); e.textContent = message ? t(message) : ""; if (message) e.scrollIntoView({ block: "center" }) }
@@ -62,9 +62,9 @@ function form(box, u, prefix) {
     wrap.append(make("span", text), e)
     return wrap
   }
-  const group = (title, inputs) => { const s = make("section"); s.append(make("h2", t(title)), ...inputs); return s }
+  const group = (title, inputs) => { const s = make("section"), h = make("h2", t(title)); s.append(h, ...inputs); return s }
   const known = (...names) => names.map((n) => input(n, u[n], label(n))), own = Object.keys(u.fields || {}).sort().map((n) => input("fields." + n, u.fields[n], label(n)))
-  box.replaceChildren(group("Name", known("display_name", "first_name", "last_name")), group("Personal", known("phone", "birthday", "gender")), group("More", [...own, ...known("language", "time_zone", "bio")]))
+  box.replaceChildren(group("Name and phone", known("display_name", "first_name", "last_name", "phone")), group("Optional", [...known("birthday", "gender", "bio"), ...own, ...known("language", "time_zone")]))
   return () => {
     const out = { fields: {} }
     for (const e of box.closest("form").querySelectorAll("[name]")) if (e.name.startsWith("fields.")) out.fields[e.name.slice(7)] = e.value; else out[e.name] = e.value
@@ -141,11 +141,16 @@ const shots = { id_card: ["Front of the card", "Back of the card", "Photo of you
 const genders = { male: "Male", female: "Female" }
 const shotsOf = (kind) => shots[kind] || ["Document"]
 
-async function verify(u) {
+async function verify(u, passed) {
   const form = $("ask").elements, back = new URLSearchParams(location.search).get("back")
   const show = (c) => {
-    $("check_state").textContent = c.status == "passed" ? "✓ " + t("You are verified. Everybody sees the mark on your page.") : c.status == "waiting" ? t("We look at your documents. You can send new ones.") : c.status == "refused" ? t("We could not accept it:") + " " + c.reason : t("Send a picture of your document and get the mark “Verified” on your page.")
-    $("ask").hidden = c.status == "passed"
+    $("check_state").textContent = c.status == "passed" ? t("You have the badge. Everybody sees it next to your name.") : c.status == "waiting" ? t("We look at your documents. You can send new ones.") : c.status == "refused" ? t("We could not accept it:") + " " + c.reason : t("Send your ID document and get the badge next to your name. You can buy without it.")
+    if (c.status == "passed") passed()
+    // back: another page needs the document, so it is not optional now.
+    $("free").hidden = !!back || c.status == "passed"
+    $("ask").hidden = c.status == "passed" || !back
+    $("apply_box").hidden = c.status == "passed" || !$("ask").hidden
+    $("safe").textContent = t(c.keep ? "Only our staff sees them. We keep them encrypted until you delete your account." : "Only our staff sees them. They are encrypted, and deleted after we have looked at them.")
     form.kind.replaceChildren(...c.kinds.map((k) => new Option(t(kinds[k] || k), k)))
     form.name.value = [u.first_name, u.last_name].filter(Boolean).join(" ")
     draw()
@@ -158,6 +163,7 @@ async function verify(u) {
     if (S.read_id && i < all.length - 1) input.onchange = () => { if (!i) person = null; scan(input.files[0]) }
     return label
   }))
+  $("apply").onclick = () => { $("ask").hidden = false; $("apply_box").hidden = true; form.kind.focus() }
   form.kind.onchange = () => { person = null; $("found").textContent = ""; draw() }
   form.name.oninput = () => { typed = true }
   // scan: reads the card, so the user writes less; it is never needed.
@@ -201,11 +207,14 @@ async function verify(u) {
   if (location.hash == "#check") $("check").scrollIntoView()
 }
 
-async function checks() {
-  const list = await api("GET", "/admin?status=waiting", undefined, S.members)
+async function checks(page = 1) {
+  const status = $("which").value, done = status == "passed", list = await api("GET", "/admin?" + new URLSearchParams({ status, page }), undefined, S.members)
+  $("which").onchange = () => checks().catch((error) => say(error.message))
+  $("next_page").hidden = list.length < 50
+  $("more").onclick = () => checks(page + 1).catch((error) => say(error.message))
   $("empty").hidden = list.length > 0
   $("checks").replaceChildren(...list.map((c) => {
-    const box = make("section", null, "panel block"), at = "/admin/" + encodeURIComponent(c.user_id), files = make("div", null, "files"), row = make("form", null, "flat row"), reason = make("input"), no = make("button", t("Refuse"), "stop"), yes = make("button", t("Accept"), "main primary")
+    const box = make("section", null, "panel block"), at = "/admin/" + encodeURIComponent(c.user_id), files = make("div", null, "files"), row = make("form", null, "flat row"), reason = make("input"), no = make("button", t(done ? "Take the badge back" : "Refuse"), "stop"), yes = make("button", t("Accept"), "main primary")
     for (let n = 0; n < c.files; n++) {
       const a = make("a"), image = make("img")
       a.href = image.src = S.members + at + "/" + n; a.target = "_blank"; image.alt = t(shotsOf(c.kind)[n] || "Document")
@@ -214,17 +223,23 @@ async function checks() {
     }
     const who = make("a", t("Look at the page")); who.href = S.page + encodeURIComponent(c.user_id)
     reason.placeholder = reason.ariaLabel = t("Reason, the user reads it"); reason.maxLength = 500; no.type = "button"
-    const decide = async (pass) => { await api("PUT", at, { pass, reason: reason.value }, S.members); await checks() }
-    press(row, () => decide(true))
+    const decide = async (pass) => { await api("PUT", at, { pass, reason: reason.value }, S.members); await checks(page) }
+    press(row, () => done ? 0 : decide(true))
     press(no, () => { if (!reason.value.trim()) throw new Error("Write a reason first."); return decide(false) })
+    yes.hidden = done
     row.append(reason, no, yes)
-    box.append(make("h2", c.name), make("p", t(kinds[c.kind] || c.kind) + ", " + new Date(c.created_at).toLocaleString(S.lang, { dateStyle: "medium", timeStyle: "short" }), "muted"), ...(S.page ? [who] : []), files, row)
+    box.append(make("h2", c.name), make("p", t(kinds[c.kind] || c.kind) + ", " + new Date(c.created_at).toLocaleString(S.lang, { dateStyle: "medium", timeStyle: "short" }), "muted"), ...(done && !c.files ? [make("p", t("The pictures were deleted after the decision."), "muted")] : []), ...(S.page ? [who] : []), files, row)
     return box
   }))
 }
 
 async function me() {
-  let u, read, changed = false
+  let u, read, changed = false, verified = false
+  const mark = () => { if (verified && !$("who").querySelector(".ok-badge")) {
+    const icon = make("span", null, "ok-badge")
+    icon.title = icon.ariaLabel = t("Verified"); icon.role = "img"
+    icon.append($("check").querySelector(".ok-badge svg").cloneNode(true)); $("f_display_name").after(icon)
+  } }
   const card = () => face($("c_photo"), { ...u, ...read(), photo: u.photo })
   const bar = (state) => {
     changed = state == "changed"
@@ -235,8 +250,9 @@ async function me() {
   const draw = () => {
     $("who").replaceChildren()
     read = form($("fields"), u, "f_")
-    // The name and the text about me are in the first card.
-    $("who").append($("f_display_name").parentNode, $("f_bio").parentNode)
+    // The name is in the first card.
+    $("who").append($("f_display_name").parentNode)
+    mark()
     $("f_display_name").placeholder = t("Add your name")
     card()
     bar("")
@@ -249,7 +265,7 @@ async function me() {
   $("undo").onclick = draw
   addEventListener("beforeunload", (e) => { if (changed) e.preventDefault() })
   if (S.addresses) places(u).catch((error) => say(error.message))
-  if (S.members) verify(u).catch((error) => say(error.message))
+  if (S.members) verify(u, () => { verified = true; mark() }).catch((error) => say(error.message))
   if (S.page) $("page").href = S.page + encodeURIComponent(u.id)
   $("photo_box").hidden = $("cover_box").hidden = !S.files
   const cover = async (id) => { u.cover = (await api("PUT", "/me", { cover: id })).cover; wide() }
