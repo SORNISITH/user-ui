@@ -56,3 +56,5 @@ a{color:var(--pen)}.toolbar nav{display:flex;flex-wrap:wrap;gap:.4rem 1.5rem}.mu
 /* the rest of the page comes with the details, nothing moves */
 #details[hidden]~*{display:none}
 .block .bad{color:var(--red)}.block .good{color:light-dark(#1a7f37,#5fd080)}
+/* a file is over an upload field */
+.over{outline:.2rem dashed currentColor;outline-offset:-.2rem}

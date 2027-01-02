@@ -344,3 +344,20 @@ function admin() {
   $("close").onclick = () => $("box").close()
   load().catch((error) => say(error.message))
 }
+
+// Every upload field takes files that are dropped on it; a file next to it does not open and close the page.
+const fits = (field, file) => !field.accept || field.accept.split(",").some(a => a.trim().startsWith(".") ? file.name.toLowerCase().endsWith(a.trim()) : new RegExp("^" + a.trim().replace("*", ".*") + "$").test(file.type))
+for (const kind of ["dragover", "dragleave", "drop"]) document.addEventListener(kind, e => {
+  if (!e.dataTransfer?.types.includes("Files") || !document.querySelector("[type=file]")) return
+  e.preventDefault()
+  const from = e.target.closest ? e.target : e.target.parentElement
+  const place = from?.closest(":is(label,.cover,.face,.pic):has([type=file]:not(:disabled))"), field = place?.querySelector("[type=file]")
+  if (!field || field.closest("[hidden]")) return
+  place.classList.toggle("over", kind === "dragover")
+  const files = kind === "drop" ? [...e.dataTransfer.files].filter(file => fits(field, file)).slice(0, field.multiple ? 99 : 1) : []
+  if (!files.length) return
+  const all = new DataTransfer()
+  for (const file of files) all.items.add(file)
+  field.files = all.files
+  field.dispatchEvent(new Event("change", { bubbles: true }))
+})
