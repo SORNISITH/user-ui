@@ -83,7 +83,7 @@
   "Name and phone": "ឈ្មោះ និងលេខទូរស័ព្ទ",
   "Optional": "មិនចាំបាច់",
   "Official badge": "ផ្លាកផ្លូវការ",
-  "Verified": "បានផ្ទៀងផ្ទាត់",
+  "Verified": "បានផ្ទៀងផ្ទាត់", "This user is verified": "អ្នកប្រើនេះត្រូវបានផ្ទៀងផ្ទាត់",
   "Apply for the badge": "ស្នើសុំផ្លាក",
   "You have the badge. Everybody sees it next to your name.": "អ្នកមានផ្លាកហើយ។ អ្នករាល់គ្នាឃើញវានៅជាប់ឈ្មោះរបស់អ្នក។",
   "Send your ID document and get the badge next to your name. You can buy without it.": "ផ្ញើឯកសារអត្តសញ្ញាណរបស់អ្នក ដើម្បីទទួលបានផ្លាកនៅជាប់ឈ្មោះ។ អ្នកអាចទិញបានដោយមិនចាំបាច់មានវា។",
@@ -95,5 +95,14 @@
   "Nothing here.": "មិនមានអ្វីទេ។",
   "Take the badge back": "ដកផ្លាកវិញ",
   "The pictures were deleted after the decision.": "រូបភាពត្រូវបានលុបក្រោយពេលសម្រេច។",
-  "More": "បន្ថែម"
+  "More": "បន្ថែម",
+  "Refused": "បានបដិសេធ",
+  "All": "ទាំងអស់",
+  "Name, shop, phone or ID": "ឈ្មោះ ហាង លេខទូរស័ព្ទ ឬ ID",
+  "Shop": "ហាង",
+  "Block the shop": "បិទហាងនេះ",
+  "Open the shop": "បើកហាងនេះ",
+  "Not applied yet": "មិនទាន់ដាក់ពាក្យ",
+  "Open": "បើក",
+  "Blocked": "ត្រូវបានបិទ"
 }

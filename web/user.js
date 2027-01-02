@@ -74,7 +74,13 @@ function form(box, u, prefix) {
 }
 
 if (S.mode == "me") me()
-else if (S.mode == "checks") checks().catch((error) => say(error.message))
+else if (S.mode == "checks") {
+  const q = new URLSearchParams(location.search).get("q")
+  if (q) { $("q").value = q; $("which").value = "" }
+  press($("find"), () => checks())
+  $("which").onchange = () => checks().catch((error) => say(error.message))
+  checks().catch((error) => say(error.message))
+}
 else admin()
 
 // upload: saves the chosen picture and returns its ID.
@@ -208,14 +214,15 @@ async function verify(u, passed) {
   if (location.hash == "#check") $("check").scrollIntoView()
 }
 
+const SHOP = { draft: "Not applied yet", waiting: "Waiting", open: "Open", blocked: "Blocked" }
+
 async function checks(page = 1) {
-  const status = $("which").value, done = status == "passed", list = await api("GET", "/admin?" + new URLSearchParams({ status, page }), undefined, S.members)
-  $("which").onchange = () => checks().catch((error) => say(error.message))
+  const list = await api("GET", "/admin?" + new URLSearchParams({ status: $("which").value, q: $("q").value.trim(), page }), undefined, S.members)
   $("next_page").hidden = list.length < 50
   $("more").onclick = () => checks(page + 1).catch((error) => say(error.message))
   $("empty").hidden = list.length > 0
   $("checks").replaceChildren(...list.map((c) => {
-    const box = make("section", null, "panel block"), at = "/admin/" + encodeURIComponent(c.user_id), files = make("div", null, "files"), row = make("form", null, "flat row"), reason = make("input"), no = make("button", t(done ? "Take the badge back" : "Refuse"), "stop"), yes = make("button", t("Accept"), "main primary")
+    const done = c.status == "passed", box = make("section", null, "panel block"), at = "/admin/" + encodeURIComponent(c.user_id), files = make("div", null, "files"), row = make("form", null, "flat row"), reason = make("input"), no = make("button", t(done ? "Take the badge back" : "Refuse"), "stop"), yes = make("button", t("Accept"), "main primary")
     for (let n = 0; n < c.files; n++) {
       const a = make("a"), image = make("img")
       a.href = image.src = S.members + at + "/" + n; a.target = "_blank"; image.alt = t(shotsOf(c.kind)[n] || "Document")
@@ -227,9 +234,24 @@ async function checks(page = 1) {
     const decide = async (pass) => { await api("PUT", at, { pass, reason: reason.value }, S.members); await checks(page) }
     press(row, () => done ? 0 : decide(true))
     press(no, () => { if (!reason.value.trim()) throw new Error("Write a reason first."); return decide(false) })
-    yes.hidden = done
+    yes.hidden = c.status != "waiting"; no.hidden = c.status == "refused"
     row.append(reason, no, yes)
-    box.append(make("h2", c.name), make("p", t(kinds[c.kind] || c.kind) + ", " + new Date(c.created_at).toLocaleString(S.lang, { dateStyle: "medium", timeStyle: "short" }), "muted"), ...(done && !c.files ? [make("p", t("The pictures were deleted after the decision."), "muted")] : []), ...(S.page ? [who] : []), files, row)
+    const shop = make("p")
+    if (c.shop) {
+      const open = c.shop_state == "open", name = make(S.shops_url ? "a" : "b", c.shop)
+      if (S.shops_url) name.href = S.shops_url + "?q=" + encodeURIComponent(c.user_id)
+      shop.append(t("Shop") + ": ", name, " ", make("b", t(SHOP[c.shop_state] || c.shop_state), open ? "good" : "bad"))
+      if (S.shops && (open || c.shop_state == "blocked")) {
+        const turn = make("button", t(open ? "Block the shop" : "Open the shop"), open ? "stop" : ""); turn.type = "button"
+        press(turn, async () => {
+          if (open && !reason.value.trim()) throw new Error("Write a reason first.")
+          await api("PUT", "/" + encodeURIComponent(c.user_id), { status: open ? "blocked" : "open", reason: open ? reason.value : "" }, S.shops)
+          await checks(page)
+        })
+        row.append(turn)
+      }
+    }
+    box.append(make("h2", c.name), make("p", t(kinds[c.kind] || c.kind) + ", " + new Date(c.created_at).toLocaleString(S.lang, { dateStyle: "medium", timeStyle: "short" }), "muted"), ...(done && !c.files ? [make("p", t("The pictures were deleted after the decision."), "muted")] : []), ...(c.status == "refused" ? [make("p", t("Refused") + ": " + c.reason, "bad")] : []), ...(c.shop ? [shop] : []), ...(S.page ? [who] : []), files, row)
     return box
   }))
 }
@@ -238,7 +260,7 @@ async function me() {
   let u, read, changed = false, verified = false
   const mark = () => { if (verified && !$("who").querySelector(".ok-badge")) {
     const icon = make("span", null, "ok-badge")
-    icon.title = icon.ariaLabel = t("Verified"); icon.role = "img"
+    icon.title = icon.ariaLabel = t("This user is verified"); icon.role = "img"
     icon.append($("check").querySelector(".ok-badge svg").cloneNode(true)); $("f_display_name").after(icon)
   } }
   const card = () => face($("c_photo"), { ...u, ...read(), photo: u.photo })

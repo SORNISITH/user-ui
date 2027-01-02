@@ -28,6 +28,7 @@ userapi.Config{UI: userui.New(userui.Config{Prefix: "/profile", Files: "/api/fil
 | `Addresses` | `string` | none; `"/api/addresses"`: `address-api`, one or more addresses |
 | `Provinces` | `[]string` | none = a text field; `sellerui.Cambodia` |
 | `MapURL` | `string` | none; `"/map/pin.js"` of `map-ui`: button "Pin location" in the addresses |
+| `Shops` `ShopsURL` | `string` | none; `"/api/sellers/admin"`, `"/sell/admin"`: the staff opens and blocks the shop of a person on `/profile/checks`, with `seller-api` |
 | `Members` | `string` | none; `"/api/members"`: `member-api`, ID document of the user and `/profile/checks` for the staff |
 | `ReadID` | `string` | none; `"/api/id"`: your route with `idcard-api`, fills in name, birthday and gender from the picture of the ID card |
 | `PublicURL` | `string` | none; `"/u/"`: link to the public page of the user |

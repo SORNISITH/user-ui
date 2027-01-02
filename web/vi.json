@@ -83,7 +83,7 @@
   "Name and phone": "Tên và điện thoại",
   "Optional": "Không bắt buộc",
   "Official badge": "Huy hiệu chính thức",
-  "Verified": "Đã xác minh",
+  "Verified": "Đã xác minh", "This user is verified": "Người dùng này đã được xác minh",
   "Apply for the badge": "Đăng ký huy hiệu",
   "You have the badge. Everybody sees it next to your name.": "Bạn đã có huy hiệu. Mọi người thấy nó cạnh tên của bạn.",
   "Send your ID document and get the badge next to your name. You can buy without it.": "Gửi giấy tờ tùy thân để nhận huy hiệu cạnh tên của bạn. Không có huy hiệu bạn vẫn mua được.",
@@ -95,5 +95,14 @@
   "Nothing here.": "Không có gì ở đây.",
   "Take the badge back": "Thu hồi huy hiệu",
   "The pictures were deleted after the decision.": "Ảnh đã bị xóa sau khi quyết định.",
-  "More": "Thêm"
+  "More": "Thêm",
+  "Refused": "Bị từ chối",
+  "All": "Tất cả",
+  "Name, shop, phone or ID": "Tên, cửa hàng, số điện thoại hoặc ID",
+  "Shop": "Cửa hàng",
+  "Block the shop": "Khóa cửa hàng",
+  "Open the shop": "Mở cửa hàng",
+  "Not applied yet": "Chưa đăng ký",
+  "Open": "Đang mở",
+  "Blocked": "Bị khóa"
 }

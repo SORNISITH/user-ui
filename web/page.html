@@ -50,7 +50,7 @@
 </div><p class="save"><button type="button" id="place_delete" class="stop" data-t>Delete</button><button class="main primary" data-t>Save</button></p></form></dialog>{{end}}
 </main>
 {{else if eq .Mode "checks"}}
-<main><div part="checks-title" class="toolbar"><h1 data-t>ID documents</h1><select id="which" aria-label="Status"><option value="waiting" data-t>Waiting</option><option value="passed" data-t>Accepted</option></select></div><div part="checks" id="checks"></div><p part="no-checks" id="empty" class="panel block muted" hidden data-t>Nothing here.</p><p part="more-checks" id="next_page" hidden><button type="button" id="more" data-t>Next page</button></p></main>
+<main><div part="checks-title" class="toolbar"><h1 data-t>ID documents</h1><form id="find" role="search"><select id="which" aria-label="Status"><option value="waiting" data-t>Waiting</option><option value="passed" data-t>Accepted</option><option value="refused" data-t>Refused</option><option value="" data-t>All</option></select><input id="q" type="search" placeholder="Name, shop, phone or ID" aria-label="Name, shop, phone or ID"><button class="main" data-t>Search</button></form></div><div part="checks" id="checks"></div><p part="no-checks" id="empty" class="panel block muted" hidden data-t>Nothing here.</p><p part="more-checks" id="next_page" hidden><button type="button" id="more" data-t>Next page</button></p></main>
 {{else}}
 <main>
 <div part="users-title" class="toolbar"><h1 data-t>Users</h1><form id="find" role="search"><input id="q" type="search" aria-label="Search"><button class="main" data-t>Search</button></form></div>

@@ -83,7 +83,7 @@
   "Name and phone": "姓名和电话",
   "Optional": "选填",
   "Official badge": "官方徽章",
-  "Verified": "已认证",
+  "Verified": "已认证", "This user is verified": "此用户已认证",
   "Apply for the badge": "申请徽章",
   "You have the badge. Everybody sees it next to your name.": "您已获得徽章。所有人都能在您的名字旁看到它。",
   "Send your ID document and get the badge next to your name. You can buy without it.": "提交身份证件，即可在名字旁获得徽章。没有徽章也可以购买。",
@@ -95,5 +95,14 @@
   "Nothing here.": "这里没有内容。",
   "Take the badge back": "收回徽章",
   "The pictures were deleted after the decision.": "图片已在审核后删除。",
-  "More": "更多"
+  "More": "更多",
+  "Refused": "已拒绝",
+  "All": "全部",
+  "Name, shop, phone or ID": "姓名、店铺、电话或 ID",
+  "Shop": "店铺",
+  "Block the shop": "封禁店铺",
+  "Open the shop": "开通店铺",
+  "Not applied yet": "尚未申请",
+  "Open": "营业中",
+  "Blocked": "已封禁"
 }
