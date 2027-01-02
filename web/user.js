@@ -84,11 +84,10 @@ else if (S.mode == "checks") {
 }
 else admin()
 
-// upload: saves the chosen picture and returns its ID.
-async function upload(input, name) {
+// upload: saves a picture and returns its ID.
+async function upload(file, name) {
   const body = new FormData()
-  body.append("file", input.files[0])
-  input.value = ""
+  body.append("file", file)
   return (await api("POST", "?public=" + (S.public.includes(name) ? 1 : 0), body, S.files)).id
 }
 
@@ -297,9 +296,14 @@ async function me() {
   $("photo_box").hidden = !S.files
   $("remove").hidden = !u.photo
   const photo = async (id) => { u.photo = (await api("PUT", "/me", { photo: id })).photo; $("remove").hidden = !u.photo; card() }
-  press($("photo"), async () => {
-    if ($("photo").files[0]) await photo(await upload($("photo"), "photo"))
-  })
+  const take = async (file) => {
+    if (!file) return
+    $("photo").disabled = true; say("")
+    try { await photo(await upload(file, "photo")) } catch (error) { say(error.message) }
+    $("photo").disabled = false
+  }
+  // The person moves and zooms the photo first.
+  if (S.files) import(S.files + "/crop.js").then(({ field }) => field($("photo"), {}, () => picture(u.photo), take), () => $("photo").addEventListener("change", () => { const file = $("photo").files[0]; $("photo").value = ""; take(file) }))
   press($("remove"), () => photo(""))
   press($("details"), async () => { const sent = JSON.stringify(read()); u = { ...(await api("PUT", "/me", JSON.parse(sent))), photo: u.photo }; if (JSON.stringify(read()) != sent) return; draw(); bar("saved"); setTimeout(() => { if (!changed) bar("") }, 2500) })
 }
