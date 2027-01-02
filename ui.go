@@ -33,7 +33,7 @@ type Config struct {
 	Scale      float64           // 1 (default), 1.25 is bigger
 	CSS        string            // ":root{--primary:#a30}"
 	Lang       string            // "en" (default) | "km" | "vi" | "zh"
-	Files      string            // "/api/files", address of file-api to upload a photo and a cover; "" -> no pictures
+	Files      string            // "/api/files", address of file-api to upload a photo; "" -> no pictures
 	Header     template.HTML     // storefrontui.Header(config), your own bar on top
 	Addresses  string            // "/api/addresses", address-api: one or more saved addresses; "" -> none
 	Provinces  []string          // sellerui.Cambodia, for the addresses; nil -> a text field

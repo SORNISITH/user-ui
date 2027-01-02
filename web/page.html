@@ -16,7 +16,6 @@
 <main>
 <div part="title" class="toolbar"><h1 data-t>{{.Config.Title}}</h1><nav>{{if .Config.PublicURL}}<a id="page" data-t>My public page</a>{{end}}{{if .Config.AccountURL}}<a href="{{.Config.AccountURL}}" data-t>Password and sign-in</a>{{end}}</nav></div>
 <form part="details" id="details" hidden>
-<div id="cover_box" class="cover" hidden><label class="button"><span data-t>Change the cover</span><input id="cover" type="file" accept="image/jpeg,image/png,image/webp"></label><button type="button" id="no_cover" data-t>Remove</button></div>
 <section id="card" class="panel">
   <div class="pic"><i id="c_photo" class="face"></i><label id="photo_box" class="button file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/></svg><input id="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose a photo"></label></div>
   <button type="button" id="remove" data-t>Remove photo</button>

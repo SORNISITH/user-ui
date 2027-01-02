@@ -165,9 +165,10 @@ async function verify(u, passed) {
     draw()
   }
   const draw = () => $("shots").replaceChildren(...shotsOf(form.kind.value).map((text, i, all) => {
-    const label = make("label"), input = make("input")
+    const label = make("label", null, "drop"), room = make("span", null, "room"), input = make("input")
     Object.assign(input, { type: "file", name: "file", required: true, accept: "image/jpeg,image/png,image/webp" })
-    label.append(make("span", t(text)), input)
+    room.append(make("small", t("Drop a picture here, or press to choose")))
+    label.append(make("span", t(text)), room, input)
     // The last picture is the face, there is nothing to read.
     if (S.read_id && i < all.length - 1) input.onchange = () => { if (!i) person = null; scan(input.files[0]) }
     return label
@@ -216,7 +217,7 @@ async function verify(u, passed) {
   if (location.hash == "#check") $("check").scrollIntoView()
 }
 
-const SHOP = { draft: "Not applied yet", waiting: "Waiting", open: "Open", blocked: "Blocked" }
+const SHOP = { draft: "Not applied yet", waiting: "Waiting", open: "Online", blocked: "Blocked" }
 
 async function checks(page = 1) {
   const list = await api("GET", "/admin?" + new URLSearchParams({ status: $("which").value, q: $("q").value.trim(), page }), undefined, S.members)
@@ -292,19 +293,14 @@ async function me() {
   if (S.addresses) places(u).catch((error) => say(error.message))
   if (S.members) verify(u, () => { verified = true; mark() }).catch((error) => say(error.message))
   if (S.page) $("page").href = S.page + encodeURIComponent(u.id)
-  $("photo_box").hidden = $("cover_box").hidden = !S.files
-  const cover = async (id) => { u.cover = (await api("PUT", "/me", { cover: id })).cover; wide() }
-  const wide = () => { $("no_cover").hidden = !u.cover; $("cover_box").style.backgroundImage = u.cover ? `url("${picture(u.cover)}")` : "" }
-  wide()
-  press($("cover"), async () => { if ($("cover").files[0]) await cover(await upload($("cover"), "cover")) })
-  press($("no_cover"), () => cover(""))
+  $("photo_box").hidden = !S.files
   $("remove").hidden = !u.photo
   const photo = async (id) => { u.photo = (await api("PUT", "/me", { photo: id })).photo; $("remove").hidden = !u.photo; card() }
   press($("photo"), async () => {
     if ($("photo").files[0]) await photo(await upload($("photo"), "photo"))
   })
   press($("remove"), () => photo(""))
-  press($("details"), async () => { const sent = JSON.stringify(read()); u = { ...(await api("PUT", "/me", JSON.parse(sent))), photo: u.photo, cover: u.cover }; if (JSON.stringify(read()) != sent) return; draw(); bar("saved"); setTimeout(() => { if (!changed) bar("") }, 2500) })
+  press($("details"), async () => { const sent = JSON.stringify(read()); u = { ...(await api("PUT", "/me", JSON.parse(sent))), photo: u.photo }; if (JSON.stringify(read()) != sent) return; draw(); bar("saved"); setTimeout(() => { if (!changed) bar("") }, 2500) })
 }
 
 function admin() {
@@ -346,6 +342,12 @@ function admin() {
   $("close").onclick = () => $("box").close()
   load().catch((error) => say(error.message))
 }
+
+// The chosen picture shows at once in its field.
+document.addEventListener("change", e => {
+  const room = e.target.files && e.target.closest(".drop")?.querySelector(".room"), file = e.target.files?.[0]
+  if (room) { room.style.backgroundImage = file ? `url("${URL.createObjectURL(file)}")` : ""; room.classList.toggle("full", !!file) }
+}, true)
 
 // Every upload field takes files that are dropped on it; a file next to it does not open and close the page.
 const fits = (field, file) => !field.accept || field.accept.split(",").some(a => a.trim().startsWith(".") ? file.name.toLowerCase().endsWith(a.trim()) : new RegExp("^" + a.trim().replace("*", ".*") + "$").test(file.type))
