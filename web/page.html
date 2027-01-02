@@ -25,14 +25,14 @@
 <div id="fields" class="fields"></div>
 <div id="bar" class="bar" hidden><span id="saved" role="status"></span><button type="button" id="undo" data-t>Cancel</button><button class="main primary" data-t>Save changes</button></div>
 </form>
-{{if .Config.Members}}<section part="id-card" id="check" class="panel block"><h2><span data-t>Official badge</span> <i id="free" class="opt" data-t>Optional</i></h2>
+{{if .Config.Members}}<section part="id-card" id="check" class="panel block"><h2><span data-t>Official badge</span> <button type="button" class="q" popovertarget="t_badge" aria-label="Help">?</button> <i id="free" class="opt" data-t>Optional</i></h2>
 <p class="offer"><span class="ok-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" stroke="none"><path d="M12 .6c2.7 2 3.9 4.5 3.9 7.4H8.1c0-2.9 1.2-5.4 3.9-7.4z"/><path d="M12 .6c2.7 2 3.9 4.5 3.9 7.4H8.1c0-2.9 1.2-5.4 3.9-7.4z" transform="rotate(45 12 12)"/><path d="M12 .6c2.7 2 3.9 4.5 3.9 7.4H8.1c0-2.9 1.2-5.4 3.9-7.4z" transform="rotate(90 12 12)"/><path d="M12 .6c2.7 2 3.9 4.5 3.9 7.4H8.1c0-2.9 1.2-5.4 3.9-7.4z" transform="rotate(135 12 12)"/><path d="M12 .6c2.7 2 3.9 4.5 3.9 7.4H8.1c0-2.9 1.2-5.4 3.9-7.4z" transform="rotate(180 12 12)"/><path d="M12 .6c2.7 2 3.9 4.5 3.9 7.4H8.1c0-2.9 1.2-5.4 3.9-7.4z" transform="rotate(225 12 12)"/><path d="M12 .6c2.7 2 3.9 4.5 3.9 7.4H8.1c0-2.9 1.2-5.4 3.9-7.4z" transform="rotate(270 12 12)"/><path d="M12 .6c2.7 2 3.9 4.5 3.9 7.4H8.1c0-2.9 1.2-5.4 3.9-7.4z" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="8.2"/></g><circle cx="12" cy="12" r="7.1" fill="none" stroke="var(--in)" stroke-opacity=".45" stroke-width=".7"/><path d="M8.3 12.3l2.6 2.6 4.9-5.3" fill="none" stroke="var(--in)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t>Verified</span></span> <span id="check_state" class="muted"></span></p>
+<div id="t_badge" class="tip" popover><p data-t>Send your ID document and get the badge next to your name. You can buy without it.</p><p id="safe"></p></div>
 <p id="apply_box" hidden><button type="button" id="apply" data-t>Apply for the badge</button></p>
 <form id="ask" class="flat" hidden>
   <label><span data-t>Document</span><select name="kind" required></select></label>
   <div id="shots" class="flat"></div><p id="found" role="status"></p>
   <label><span data-t>Name as in the document</span><input name="name" required maxlength="100"></label>
-  <p id="safe" class="muted"></p>
   <p><button class="main primary" data-t>Send</button></p>
 </form></section>{{end}}
 {{if .Config.Addresses}}<section part="addresses" id="addresses" class="panel block"><div class="toolbar"><h2 data-t>My addresses</h2><button type="button" id="add" data-t>Add an address</button></div><div id="places" class="places"></div><p id="no_place" class="muted" hidden data-t>No address yet.</p></section>

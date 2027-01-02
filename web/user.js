@@ -7,7 +7,7 @@ const t = (text) => {
   return found ? found.replace(/#/g, () => numbers.shift()) : text
 }
 for (const e of document.querySelectorAll("[data-t]")) e.textContent = t(e.textContent)
-for (const e of document.querySelectorAll("input[aria-label],select[aria-label]")) e.ariaLabel = t(e.ariaLabel)
+for (const e of document.querySelectorAll("input[aria-label],select[aria-label],.q")) e.ariaLabel = t(e.ariaLabel)
 for (const e of document.querySelectorAll("input[placeholder]")) e.placeholder = t(e.placeholder)
 const make = (tag, text, name) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (name) e.className = name; return e }
 const say = (message) => { const e = document.querySelector("dialog[open] .error") || $("error"); e.textContent = message ? t(message) : ""; if (message) e.scrollIntoView({ block: "center" }) }
@@ -151,7 +151,9 @@ const shotsOf = (kind) => shots[kind] || ["Document"]
 async function verify(u, passed) {
   const form = $("ask").elements, back = new URLSearchParams(location.search).get("back")
   const show = (c) => {
-    $("check_state").textContent = c.status == "passed" ? t("You have the badge. Everybody sees it next to your name.") : c.status == "waiting" ? t("We look at your documents. You can send new ones.") : c.status == "refused" ? t("We could not accept it:") + " " + c.reason : t("Send your ID document and get the badge next to your name. You can buy without it.")
+    $("check_state").textContent = c.status == "passed" ? t("You have the badge. Everybody sees it next to your name.") : c.status == "waiting" ? t("We look at your documents. You can send new ones.") : c.status == "refused" ? t("We could not accept it:") + " " + c.reason : ""
+    document.querySelector("#check .offer").hidden = !c.status
+    document.querySelector("#check .ok-badge").hidden = c.status != "passed"
     if (c.status == "passed") passed()
     // back: another page needs the document, so it is not optional now.
     $("free").hidden = !!back || c.status == "passed"
