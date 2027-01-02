@@ -20,7 +20,8 @@ async function api(method, path, body, from = S.api) {
   } catch { throw new Error("No connection, try again.") }
   if (r.ok && !(r.headers.get("Content-Type") || "").includes("json")) return r.blob()
   const data = await r.json().catch(() => ({}))
-  if (r.status == 401) { location.href = S.login; throw new Error("Please sign in.") }
+  if (r.status == 401) { navigator.userActivation?.isActive ? location.href = S.login : location.replace(S.login); // without a click: "back" must not come here again
+    throw new Error("Please sign in.") }
   if (!r.ok) throw Object.assign(new Error(data.error || "Something went wrong, try again."), { status: r.status })
   if (method != "GET") document.dispatchEvent(new Event("nz-saved")) // for the bell of notify-api
   return data
